@@ -4,40 +4,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Google AI Agent 遊戲設計指令產生器 | Game Design Studio</title>
+  <title>Google AI Agent 遊戲設計指令產生器 | 網頁色彩引導版</title>
   <style>
     :root {
-      --bg-main: #070b12;
-      --bg-card: #0f1624;
-      --bg-card-hover: #162035;
-      --bg-input: #090f1b;
-      --border: #223047;
-      --border-active: #38bdf8;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent-blue: #4285f4;
-      --accent-cyan: #06b6d4;
-      --accent-purple: #a855f7;
-      --accent-pink: #ec4899;
-      --accent-green: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-red: #ef4444;
-      --gemini-grad: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
+      /* Standard Web Colors (Light & High-Contrast Guided System) */
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #eef2f6;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+
+      /* Semantic Web Color Guide */
+      --web-blue: #2563eb;
+      --web-blue-dark: #1d4ed8;
+      --web-blue-bg: #eff6ff;
+      --web-blue-border: #93c5fd;
+
+      --web-green: #16a34a;
+      --web-green-dark: #15803d;
+      --web-green-bg: #f0fdf4;
+      --web-green-border: #86efac;
+
+      --web-teal: #0d9488;
+      --web-teal-dark: #0f766e;
+
+      --web-purple: #7c3aed;
+      --web-purple-dark: #6d28d9;
+      --web-purple-bg: #f5f3ff;
+      --web-purple-border: #c4b5fd;
+
+      --web-orange: #d97706;
+      --web-orange-dark: #b45309;
+      --web-orange-bg: #fffbeb;
+      --web-orange-border: #fcd34d;
+
+      --web-red: #dc2626;
+      --web-red-dark: #b91c1c;
+      --web-red-bg: #fef2f2;
+      --web-red-border: #fca5a5;
+
       --radius: 12px;
-      --shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.8);
+      --shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-main);
-      background-image:
-        radial-gradient(circle at 10% 10%, rgba(66, 133, 244, 0.09), transparent 35%),
-        radial-gradient(circle at 90% 85%, rgba(168, 85, 247, 0.09), transparent 35%),
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      background-color: var(--bg-page);
       color: var(--text-main);
       line-height: 1.55;
       min-height: 100vh;
@@ -47,7 +65,7 @@
 
     /* Topmost Tier Selector Bar */
     .tier-top-bar {
-      background: linear-gradient(180deg, #0d1526 0%, #090e1a 100%);
+      background: #ffffff;
       border-bottom: 1px solid var(--border);
       padding: 12px 24px;
     }
@@ -61,45 +79,58 @@
     @media (max-width: 860px) { .tier-top-inner { grid-template-columns: 1fr; } }
 
     .tier-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-light);
       border-radius: 10px;
       padding: 10px 14px;
       cursor: pointer;
       text-align: left;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
       display: flex;
       align-items: center;
       gap: 12px;
       color: var(--text-main);
     }
-    .tier-card:hover { background: var(--bg-card-hover); border-color: #475569; transform: translateY(-1px); }
+    .tier-card:hover { background: var(--bg-hover); border-color: var(--border); transform: translateY(-1px); }
     .tier-icon {
       width: 38px; height: 38px; border-radius: 9px;
       display: flex; align-items: center; justify-content: center;
       font-size: 1.25rem; flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      background: #ffffff; border: 1px solid var(--border-light);
     }
     .tier-info strong { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
     .tier-info span { display: block; font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
-    .tier-badge { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+    .tier-badge { font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
 
-    .tier-card[data-tier="beginner"].active { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.1); box-shadow: 0 0 20px rgba(16, 185, 129, 0.16); }
-    .tier-card[data-tier="beginner"].active .tier-icon { background: rgba(16, 185, 129, 0.2); border-color: var(--accent-green); }
-    .tier-card[data-tier="beginner"] .tier-badge { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .tier-card[data-tier="beginner"].active {
+      border-color: var(--web-green);
+      background: var(--web-green-bg);
+      box-shadow: 0 2px 10px rgba(22, 163, 74, 0.15);
+    }
+    .tier-card[data-tier="beginner"].active .tier-icon { background: #dcfce7; border-color: var(--web-green); }
+    .tier-card[data-tier="beginner"] .tier-badge { background: #dcfce7; color: var(--web-green-dark); }
 
-    .tier-card[data-tier="intermediate"].active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.1); box-shadow: 0 0 20px rgba(56, 189, 248, 0.16); }
-    .tier-card[data-tier="intermediate"].active .tier-icon { background: rgba(56, 189, 248, 0.2); border-color: var(--border-active); }
-    .tier-card[data-tier="intermediate"] .tier-badge { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .tier-card[data-tier="intermediate"].active {
+      border-color: var(--web-blue);
+      background: var(--web-blue-bg);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.15);
+    }
+    .tier-card[data-tier="intermediate"].active .tier-icon { background: #dbeafe; border-color: var(--web-blue); }
+    .tier-card[data-tier="intermediate"] .tier-badge { background: #dbeafe; color: var(--web-blue-dark); }
 
-    .tier-card[data-tier="advanced"].active { border-color: var(--accent-purple); background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(236, 72, 153, 0.1)); box-shadow: 0 0 22px rgba(168, 85, 247, 0.2); }
-    .tier-card[data-tier="advanced"].active .tier-icon { background: rgba(168, 85, 247, 0.25); border-color: var(--accent-purple); }
-    .tier-card[data-tier="advanced"] .tier-badge { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+    .tier-card[data-tier="advanced"].active {
+      border-color: var(--web-purple);
+      background: var(--web-purple-bg);
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.15);
+    }
+    .tier-card[data-tier="advanced"].active .tier-icon { background: #ede9fe; border-color: var(--web-purple); }
+    .tier-card[data-tier="advanced"] .tier-badge { background: #ede9fe; color: var(--web-purple-dark); }
 
+    /* Sticky Header */
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 18, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 60;
@@ -110,44 +141,72 @@
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px; background: var(--gemini-grad);
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--web-blue), var(--web-purple));
+      color: #fff;
       display: flex; align-items: center; justify-content: center; font-size: 19px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
     }
-    .brand h1 { font-size: 1.04rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.04rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-main); }
     .brand p { font-size: 0.74rem; color: var(--text-muted); }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    button { font-family: inherit; cursor: pointer; border: none; transition: all 0.18s ease; }
+    button { font-family: inherit; cursor: pointer; border: none; transition: all 0.16s ease; }
 
     .btn {
       padding: 7px 12px; border-radius: 8px; font-size: 0.81rem; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px;
-      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+      background: #ffffff; color: var(--text-body); border: 1px solid var(--border);
     }
-    .btn:hover { background: var(--bg-card-hover); border-color: var(--text-muted); transform: translateY(-1px); }
-    .btn-primary { background: var(--gemini-grad); border: none; color: #fff; box-shadow: 0 4px 14px rgba(66, 133, 244, 0.32); }
-    .btn-primary:hover { opacity: 0.92; }
-    .btn-zip { background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; color: #fff; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25); }
-    .btn-zip:hover { opacity: 0.92; }
-    .btn-dice { background: linear-gradient(135deg, #f59e0b, #ec4899); border: none; color: #fff; }
+    .btn:hover { background: var(--bg-hover); border-color: #94a3b8; color: var(--text-main); }
+    .btn-primary { background: var(--web-blue); border: 1px solid var(--web-blue-dark); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
+    .btn-primary:hover { background: var(--web-blue-dark); color: #fff; }
+    .btn-ai { background: linear-gradient(135deg, var(--web-blue), var(--web-purple)); border: none; color: #fff; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28); }
+    .btn-ai:hover { opacity: 0.92; color: #fff; }
+    .btn-zip { background: var(--web-teal); border: 1px solid var(--web-teal-dark); color: #fff; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.24); }
+    .btn-zip:hover { background: var(--web-teal-dark); color: #fff; }
+    .btn-dice { background: var(--web-orange); border: 1px solid var(--web-orange-dark); color: #fff; }
+    .btn-dice:hover { background: var(--web-orange-dark); color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
     .btn-xs { padding: 3px 8px; font-size: 0.71rem; }
-    .btn-green { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-    .btn-green:hover { background: rgba(16, 185, 129, 0.12); border-color: var(--accent-green); }
-    .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--accent-red); }
+    .btn-green { background: var(--web-green-bg); border-color: var(--web-green-border); color: var(--web-green-dark); }
+    .btn-green:hover { background: #dcfce7; border-color: var(--web-green); color: var(--web-green-dark); }
+    .btn-danger { background: var(--web-red-bg); color: var(--web-red-dark); border-color: var(--web-red-border); }
+    .btn-danger:hover { background: #fee2e2; border-color: var(--web-red); color: var(--web-red-dark); }
 
+    /* Color Legend Bar (Color-Guided UX) */
+    .color-legend-bar {
+      max-width: 1540px;
+      margin: 12px auto 0;
+      padding: 0 24px;
+    }
+    .color-legend-inner {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--text-body);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    /* Workspace Nav */
     .workspace-nav {
-      max-width: 1540px; margin: 14px auto 0; padding: 0 24px;
+      max-width: 1540px; margin: 12px auto 0; padding: 0 24px;
       display: flex; gap: 8px; flex-wrap: wrap;
     }
     .ws-tab {
-      padding: 9px 15px; border-radius: 10px; background: var(--bg-card); color: var(--text-muted);
+      padding: 9px 15px; border-radius: 10px; background: #ffffff; color: var(--text-muted);
       border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700;
       display: inline-flex; align-items: center; gap: 7px;
     }
-    .ws-tab:hover { color: var(--text-main); border-color: #475569; }
-    .ws-tab.active { background: rgba(56, 189, 248, 0.12); color: #e0f2fe; border-color: var(--border-active); }
+    .ws-tab:hover { color: var(--text-main); background: var(--bg-hover); }
+    .ws-tab.active { background: var(--web-blue); color: #ffffff; border-color: var(--web-blue-dark); box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
 
     .container {
       max-width: 1540px; margin: 0 auto; padding: 16px 24px 36px;
@@ -158,44 +217,53 @@
     .ws-view { display: none; }
     .ws-view.active { display: block; }
 
-    /* Beginner Quick Guide Banner */
     .beginner-guide {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--web-green-bg);
+      border: 1px solid var(--web-green-border);
+      border-left: 5px solid var(--web-green);
       border-radius: 10px;
       padding: 11px 15px;
       margin-bottom: 16px;
-      font-size: 0.82rem;
-      color: #d1fae5;
+      font-size: 0.83rem;
+      color: #14532d;
       display: none;
     }
     .beginner-guide.visible { display: block; }
 
+    /* Semantic Color-Coded Panels */
     .panel {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
     }
-    .panel.advanced-accent {
-      border-color: rgba(168, 85, 247, 0.42);
-      background: linear-gradient(180deg, rgba(168, 85, 247, 0.05) 0%, var(--bg-card) 35%);
-    }
+    .panel.guide-blue { border-left: 5px solid var(--web-blue); }
+    .panel.guide-purple { border-left: 5px solid var(--web-purple); }
+    .panel.guide-green { border-left: 5px solid var(--web-green); }
+    .panel.guide-orange { border-left: 5px solid var(--web-orange); }
+    .panel.guide-teal { border-left: 5px solid var(--web-teal); }
 
     .section-header {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-light);
       gap: 8px; flex-wrap: wrap;
     }
-    .section-title { display: flex; align-items: center; gap: 9px; font-size: 0.96rem; font-weight: 700; }
+    .section-title { display: flex; align-items: center; gap: 9px; font-size: 0.96rem; font-weight: 700; color: var(--text-main); }
+
     .step-badge {
-      width: 24px; height: 24px; border-radius: 6px;
-      background: rgba(56, 189, 248, 0.15); color: var(--border-active);
+      width: 25px; height: 25px; border-radius: 7px;
+      background: var(--web-blue); color: #ffffff;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.78rem; font-weight: 800; border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.8rem; font-weight: 800;
     }
-    .step-badge.purple { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.45); }
+    .step-badge.purple { background: var(--web-purple); }
+    .step-badge.green { background: var(--web-green); }
+    .step-badge.orange { background: var(--web-orange); }
 
     .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
-    .preset-label { font-size: 0.8rem; color: var(--text-muted); }
+    .preset-label { font-size: 0.8rem; color: var(--text-body); font-weight: 600; }
 
     .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -203,93 +271,99 @@
     @media (max-width: 680px) { .category-grid, .two-col, .check-grid { grid-template-columns: 1fr; } }
 
     .cat-card {
-      background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg-subtle); border: 2px solid var(--border-light); border-radius: 10px;
       padding: 12px 14px; cursor: pointer; text-align: left;
     }
-    .cat-card:hover { border-color: #475569; background: #131c31; }
-    .cat-card.active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.09); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+    .cat-card:hover { border-color: var(--web-blue-border); background: #f0f7ff; }
+    .cat-card.active { border-color: var(--web-blue); background: var(--web-blue-bg); box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); }
     .cat-card .cat-top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; color: var(--text-main); }
+    .cat-card.active .cat-top { color: var(--web-blue-dark); }
     .cat-card .cat-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
 
     .field-group { margin-bottom: 14px; }
     .field-group:last-child { margin-bottom: 0; }
-    .field-label { display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .field-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-body); margin-bottom: 6px; }
     .sub-hint { font-size: 0.74rem; color: var(--text-muted); font-weight: 400; margin-left: 5px; }
 
     .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
       padding: 5px 11px; border-radius: 999px; font-size: 0.78rem;
-      background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--text-body); border: 1px solid var(--border);
       cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 5px;
     }
-    .chip:hover { border-color: #64748b; color: var(--text-main); }
-    .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--border-active); color: #e0f2fe; font-weight: 600; }
-    .chip.purple.active { background: rgba(168, 85, 247, 0.18); border-color: var(--accent-purple); color: #f3e8ff; }
-    .chip.red.active { background: rgba(239, 68, 68, 0.15); border-color: var(--accent-red); color: #fee2e2; }
-    .chip.amber.active { background: rgba(245, 158, 11, 0.16); border-color: var(--accent-amber); color: #fef3c7; }
+    .chip:hover { border-color: #94a3b8; background: var(--bg-hover); }
+    .chip.active { background: #dbeafe; border-color: var(--web-blue); color: var(--web-blue-dark); font-weight: 600; }
+    .chip.purple.active { background: #ede9fe; border-color: var(--web-purple); color: var(--web-purple-dark); }
+    .chip.red.active { background: #fee2e2; border-color: var(--web-red); color: var(--web-red-dark); }
+    .chip.amber.active { background: #fef3c7; border-color: var(--web-orange); color: var(--web-orange-dark); }
     .chip .chip-del { font-weight: 700; opacity: 0.75; margin-left: 3px; }
-    .chip .chip-del:hover { opacity: 1; color: #fca5a5; }
+    .chip .chip-del:hover { opacity: 1; color: var(--web-red); }
 
     .inline-add { display: flex; gap: 8px; margin-top: 8px; }
     .inline-add input { flex: 1; padding: 7px 11px; font-size: 0.82rem; }
 
     input[type="text"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      width: 100%; background: #ffffff; border: 1px solid var(--border);
       color: var(--text-main); border-radius: 8px; padding: 9px 12px;
-      font-family: inherit; font-size: 0.85rem; outline: none; transition: border-color 0.2s;
+      font-family: inherit; font-size: 0.85rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--border-active); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--web-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
     textarea { resize: vertical; min-height: 68px; }
     textarea.mono { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.8rem; line-height: 1.55; }
 
     .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 680px) { .slider-grid { grid-template-columns: 1fr; } }
-    .slider-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
-    .slider-val { font-size: 0.73rem; color: var(--accent-cyan); background: rgba(6, 182, 212, 0.12); padding: 2px 8px; border-radius: 999px; }
-    input[type="range"] { width: 100%; accent-color: var(--border-active); cursor: pointer; }
+    .slider-card { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; padding: 10px 12px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: var(--text-main); }
+    .slider-val { font-size: 0.73rem; color: var(--web-purple-dark); background: #ede9fe; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--web-purple); cursor: pointer; }
     .slider-ends { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
 
     .loop-builder {
       display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: center;
-      background: var(--bg-input); border: 1px solid var(--border); padding: 12px; border-radius: 10px;
+      background: var(--web-purple-bg); border: 1px solid var(--web-purple-border); padding: 12px; border-radius: 10px;
     }
     @media (max-width: 720px) {
       .loop-builder { grid-template-columns: 1fr; }
       .loop-arrow { transform: rotate(90deg); text-align: center; }
     }
-    .loop-step label { display: block; font-size: 0.72rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 4px; }
-    .loop-arrow { font-size: 1.05rem; color: var(--text-muted); font-weight: 700; }
+    .loop-step label { display: block; font-size: 0.72rem; color: var(--web-purple-dark); font-weight: 700; margin-bottom: 4px; }
+    .loop-arrow { font-size: 1.05rem; color: var(--web-purple); font-weight: 700; }
 
     .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (max-width: 680px) { .palette-grid { grid-template-columns: repeat(2, 1fr); } }
     .palette-card {
-      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg-subtle); border: 2px solid var(--border-light); border-radius: 8px;
       padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left;
     }
-    .palette-card.active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.08); }
+    .palette-card:hover { border-color: var(--border); }
+    .palette-card.active { border-color: var(--web-blue); background: var(--web-blue-bg); }
     .palette-swatches { display: flex; gap: 4px; }
-    .swatch { width: 17px; height: 17px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+    .swatch { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(15,23,42,0.2); }
     .palette-name { font-size: 0.75rem; font-weight: 600; color: var(--text-main); }
 
     .check-item {
       display: flex; align-items: flex-start; gap: 10px;
-      background: var(--bg-input); border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; cursor: pointer;
+      background: var(--bg-subtle); border: 1px solid var(--border-light); padding: 9px 11px; border-radius: 8px; cursor: pointer;
     }
-    .check-item.checked { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.08); }
-    .check-item input { margin-top: 3px; accent-color: var(--accent-green); width: 15px; height: 15px; cursor: pointer; }
-    .check-text strong { display: block; font-size: 0.81rem; }
+    .check-item:hover { border-color: var(--border); }
+    .check-item.checked { border-color: var(--web-green); background: var(--web-green-bg); }
+    .check-item input { margin-top: 3px; accent-color: var(--web-green); width: 15px; height: 15px; cursor: pointer; }
+    .check-text strong { display: block; font-size: 0.81rem; color: var(--text-main); }
     .check-text span { font-size: 0.72rem; color: var(--text-muted); display: block; }
 
-    .editor-item-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .editor-item-card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
     .editor-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .var-pill {
       padding: 4px 9px; border-radius: 6px; font-family: monospace; font-size: 0.74rem;
-      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.35); color: #e9d5ff; cursor: pointer;
+      background: #ede9fe; border: 1px solid var(--web-purple-border); color: var(--web-purple-dark); cursor: pointer; font-weight: 600;
     }
-    .var-pill:hover { background: rgba(168, 85, 247, 0.28); }
+    .var-pill:hover { background: #ddd6fe; }
 
-    /* Right Sticky Independent Scroll Column (Prevents cutoff on laptops) */
+    /* Right Sticky Independent Scroll Column */
     .preview-column {
       position: sticky;
       top: 76px;
@@ -302,68 +376,69 @@
     }
 
     .mode-tabs {
-      display: flex; gap: 6px; background: var(--bg-input); padding: 4px;
-      border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px;
+      display: flex; gap: 6px; background: var(--bg-page); padding: 4px;
+      border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 10px;
     }
     .mode-tab {
       flex: 1; padding: 7px 8px; border-radius: 7px; background: transparent;
       color: var(--text-muted); font-size: 0.77rem; font-weight: 600; text-align: center;
     }
-    .mode-tab.active { background: var(--bg-card-hover); color: var(--text-main); border: 1px solid var(--border); }
+    .mode-tab.active { background: #ffffff; color: var(--web-blue-dark); border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
 
     .prompt-box {
-      background: #05080f; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
       font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.79rem;
-      line-height: 1.56; color: #e2e8f0; max-height: 350px; overflow-y: auto;
+      line-height: 1.56; color: #1e293b; max-height: 350px; overflow-y: auto;
       white-space: pre-wrap; word-break: break-word;
     }
 
-    .prompt-manual-editor { min-height: 320px; max-height: 430px; background: #05080f; border-color: var(--accent-amber); display: none; }
+    .prompt-manual-editor { min-height: 320px; max-height: 430px; background: #fffbeb; border-color: var(--web-orange); display: none; }
     .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
-    .token-est { font-size: 0.74rem; color: var(--text-muted); }
+    .token-est { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
 
-    .api-card { border-color: rgba(168, 85, 247, 0.38); }
     .api-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: transparent; color: var(--text-main); font-size: 0.9rem; font-weight: 700; }
-    .api-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .api-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light); }
     .api-body.collapsed { display: none; }
 
     .chat-log {
-      margin-top: 12px; background: #05080f; border: 1px solid var(--border); border-radius: 10px;
+      margin-top: 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px;
       padding: 12px; max-height: 320px; overflow-y: auto; display: none; flex-direction: column; gap: 10px;
     }
     .chat-log.visible { display: flex; }
-    .chat-msg { padding: 10px 12px; border-radius: 8px; font-size: 0.81rem; white-space: pre-wrap; word-break: break-word; }
-    .chat-msg.user { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); align-self: flex-end; max-width: 90%; }
-    .chat-msg.model { background: #0d1424; border: 1px solid var(--border); width: 100%; }
+    .chat-msg { padding: 10px 12px; border-radius: 8px; font-size: 0.81rem; white-space: pre-wrap; word-break: break-word; color: var(--text-main); }
+    .chat-msg.user { background: var(--web-blue-bg); border: 1px solid var(--web-blue-border); align-self: flex-end; max-width: 90%; }
+    .chat-msg.model { background: #ffffff; border: 1px solid var(--border); width: 100%; }
     .chat-msg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-    .chat-role { font-size: 0.7rem; font-weight: 800; color: var(--accent-cyan); }
-    .chat-msg.model .chat-role { color: var(--accent-purple); }
+    .chat-role { font-size: 0.7rem; font-weight: 800; color: var(--web-blue-dark); }
+    .chat-msg.model .chat-role { color: var(--web-purple-dark); }
     .followup-row { display: none; gap: 8px; margin-top: 10px; }
     .followup-row.visible { display: flex; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
       z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
       width: 100%; max-width: 1040px; height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 25px 50px rgba(15, 23, 42, 0.35);
     }
-    .modal-header { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .modal-header { padding: 12px 18px; border-bottom: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg-subtle); }
     .modal-iframe { flex: 1; border: none; background: #fff; width: 100%; }
 
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: #10b981; color: #042f2e;
+      position: fixed; bottom: 24px; right: 24px; background: var(--web-green); color: #ffffff;
       font-weight: 700; font-size: 0.84rem; padding: 10px 18px; border-radius: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); transform: translateY(20px); opacity: 0;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3); transform: translateY(20px); opacity: 0;
       pointer-events: none; transition: all 0.25s ease; z-index: 200;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
 
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body>
@@ -374,7 +449,7 @@
       <button type="button" class="tier-card" data-tier="beginner">
         <div class="tier-icon">🌱</div>
         <div class="tier-info">
-          <strong>初階模式 <span class="tier-badge">快速體驗・零門檻</span></strong>
+          <strong>初階模式 <span class="tier-badge">綠色・快速體驗</span></strong>
           <span>精簡介面，適合一鍵生出可玩網頁小遊戲或跟 AI 跑團</span>
         </div>
       </button>
@@ -382,7 +457,7 @@
       <button type="button" class="tier-card active" data-tier="intermediate">
         <div class="tier-icon">⚡</div>
         <div class="tier-info">
-          <strong>進階模式 <span class="tier-badge">獨立遊戲企劃</span></strong>
+          <strong>進階模式 <span class="tier-badge">藍色・獨立遊戲企劃</span></strong>
           <span>解鎖 MDA 體驗滑桿、Core Loop、自訂類型庫與 Agent Skill</span>
         </div>
       </button>
@@ -390,7 +465,7 @@
       <button type="button" class="tier-card" data-tier="advanced">
         <div class="tier-icon">🔥</div>
         <div class="tier-info">
-          <strong>高階模式 <span class="tier-badge">架構師與 Agent 工程</span></strong>
+          <strong>高階模式 <span class="tier-badge">紫色・架構師與工程</span></strong>
           <span>全面解鎖系統架構、演算法規範、指令母版變數與 Gemini 4 參數</span>
         </div>
       </button>
@@ -404,7 +479,7 @@
         <div class="brand-icon">🎮</div>
         <div>
           <h1>Google AI Agent 遊戲設計指令產生器 <span class="tier-badge" id="headerTierBadge">⚡ 目前：進階模式</span></h1>
-          <p>純前端單檔架構（可部署於 GitHub Pages），支援分享連結、一鍵打包 .zip 與即時沙盒試玩</p>
+          <p>網頁色彩引導介面（看色辨位操作），支援 GitHub Pages 公開部署、連結分享與直接打包 .zip</p>
         </div>
       </div>
       <div class="header-actions">
@@ -421,6 +496,18 @@
     </div>
   </header>
 
+  <!-- COLOR GUIDE LEGEND -->
+  <div class="color-legend-bar">
+    <div class="color-legend-inner">
+      <strong style="color:var(--text-main);">🧭 色彩引導操作：</strong>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--web-blue);"></span> 藍色：遊戲類型與核心操作</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--web-purple);"></span> 紫色：體驗調音、角色與 AI 執行</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--web-green);"></span> 綠色：產出交付物、草稿與打包 (.zip)</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--web-orange);"></span> 橘色：靈感骰子與手動微調</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--web-red);"></span> 紅色：避雷限制與刪除/重置</span>
+    </div>
+  </div>
+
   <!-- WORKSPACE NAV -->
   <nav class="workspace-nav" id="workspaceNav">
     <button class="ws-tab active" data-ws="designer">🎨 1. 遊戲設計工作台</button>
@@ -435,7 +522,7 @@
       <!-- WORKSPACE 1: GAME DESIGNER -->
       <div class="ws-view active" id="ws-designer">
         <div class="beginner-guide" id="beginnerGuide">
-          🌱 <strong>初階快速上手 3 步驟：</strong>① 挑選你想做的遊戲類型與配色 ➔ ② 寫下名稱或想玩的創意點子 ➔ ③ 點擊右側「<strong>📋 一鍵複製指令</strong>」貼進 Gemini，或直接填入 API Key 按「<strong>⚡ 發送</strong>」立刻試玩！
+          🌱 <strong>初階看色操作 3 步驟：</strong>① <strong>藍色區</strong>選類型與配色 ➔ ② 寫下遊戲名字與創意 ➔ ③ <strong>綠色區</strong>勾選想做的成品，再點右側藍色「<strong>📋 一鍵複製指令</strong>」貼給 Gemini 即可！
         </div>
 
         <div class="preset-bar">
@@ -447,8 +534,8 @@
           <button class="btn btn-sm" data-preset="idle">🧪 煉金術放置掛機</button>
         </div>
 
-        <!-- Step 1: Genre & Visuals -->
-        <section class="panel">
+        <!-- Step 1: Blue (Core Choice) -->
+        <section class="panel guide-blue">
           <div class="section-header">
             <div class="section-title"><span class="step-badge">1</span> 選擇遊戲類型與視覺風格</div>
             <button class="btn btn-sm tier-int-up" onclick="switchWorkspace('schema')">✏️ 修改類型與說明</button>
@@ -486,7 +573,7 @@
           </div>
 
           <div class="field-group" style="margin-top: 12px;">
-            <label class="field-label">🎨 視覺色彩主題盤 <span class="sub-hint">（決定遊戲畫面色調）</span></label>
+            <label class="field-label">🎨 遊戲畫面色彩盤 <span class="sub-hint">（會將標準網頁色碼寫入遊戲指令）</span></label>
             <div class="palette-grid" id="paletteGrid"></div>
           </div>
 
@@ -496,10 +583,10 @@
           </div>
         </section>
 
-        <!-- Step 2: MDA & Core Loop -->
-        <section class="panel tier-int-up">
+        <!-- Step 2: Purple (MDA & Core Loop) -->
+        <section class="panel guide-purple tier-int-up">
           <div class="section-header">
-            <div class="section-title"><span class="step-badge">2</span> MDA 體驗調音台 & 核心循環（Core Loop）</div>
+            <div class="section-title"><span class="step-badge purple">2</span> MDA 體驗調音台 & 核心循環（Core Loop）</div>
             <button type="button" class="btn btn-sm" id="btnAutoLoop">✨ 依類型建議循環</button>
           </div>
 
@@ -538,8 +625,8 @@
           </div>
         </section>
 
-        <!-- Step 3: World, Characters & Tags -->
-        <section class="panel">
+        <!-- Step 3: Blue / Purple (World & Characters) -->
+        <section class="panel guide-blue">
           <div class="section-header">
             <div class="section-title"><span class="step-badge" id="badgeWorld">3</span> 遊戲設定、世界觀與玩法標籤</div>
           </div>
@@ -610,10 +697,10 @@
           </div>
         </section>
 
-        <!-- Step 4: Economy, Avoid & Deliverables -->
-        <section class="panel">
+        <!-- Step 4: Green (Deliverables & Constraints) -->
+        <section class="panel guide-green">
           <div class="section-header">
-            <div class="section-title"><span class="step-badge" id="badgeDeliv">4</span> 交付物、補充創意與限制條件</div>
+            <div class="section-title"><span class="step-badge green" id="badgeDeliv">4</span> 交付物、補充創意與避雷限制</div>
             <button class="btn btn-sm tier-int-up" onclick="switchWorkspace('schema')">✏️ 修改交付物規則</button>
           </div>
 
@@ -639,11 +726,11 @@
           </div>
 
           <div class="field-group tier-int-up">
-            <label class="field-label">🚫 避雷清單（Negative Constraints）</label>
+            <label class="field-label" style="color:var(--web-red-dark);">🚫 避雷清單（紅色代表禁止 AI 犯的錯）</label>
             <div class="chips-wrap" id="avoidChips"></div>
             <div class="inline-add">
               <input type="text" id="customAvoidInput" placeholder="輸入額外禁止事項按 Enter..." />
-              <button type="button" class="btn btn-sm" id="btnAddAvoid">+ 新增避雷規則</button>
+              <button type="button" class="btn btn-sm btn-danger" id="btnAddAvoid">+ 新增避雷規則</button>
             </div>
           </div>
 
@@ -669,16 +756,16 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label">📦 希望 AI Agent 幫你產出什麼？（交付物）</label>
+            <label class="field-label" style="color:var(--web-green-dark);">📦 希望 AI Agent 幫你產出什麼？（綠色已選代表將產出）</label>
             <div class="check-grid" id="deliverablesGrid"></div>
           </div>
         </section>
 
-        <!-- Step 5: ADVANCED ONLY -->
-        <section class="panel advanced-accent tier-adv-only">
+        <!-- Step 5: ADVANCED ONLY (Purple) -->
+        <section class="panel guide-purple tier-adv-only">
           <div class="section-header">
             <div class="section-title"><span class="step-badge purple">5</span> 高階工程架構・演算法・效能規範</div>
-            <span class="tier-badge" style="background:rgba(168,85,247,0.22); color:#e9d5ff;">🔥 高階專屬</span>
+            <span class="tier-badge" style="background:#ede9fe; color:var(--web-purple-dark);">🔥 高階專屬</span>
           </div>
 
           <div class="two-col" style="margin-bottom: 12px;">
@@ -703,7 +790,7 @@
           </div>
 
           <div class="field-group">
-            <label class="field-label">⚙️ 工程品質與邊界條件強制規範（Engineering Rigor）</label>
+            <label class="field-label">⚙️ 工程品質與邊界條件強制規範</label>
             <div class="chips-wrap" id="engRigorChips"></div>
           </div>
         </section>
@@ -711,7 +798,7 @@
 
       <!-- WORKSPACE 2: SCHEMA EDITOR -->
       <div class="ws-view" id="ws-schema">
-        <section class="panel">
+        <section class="panel guide-blue">
           <div class="section-header">
             <div class="section-title">🛠️ 編輯遊戲類型庫與類型說明</div>
             <button class="btn btn-sm btn-green" id="btnAddNewCategory">＋ 新增自訂遊戲類型</button>
@@ -722,7 +809,7 @@
           <div id="schemaCategoriesEditor"></div>
         </section>
 
-        <section class="panel">
+        <section class="panel guide-green">
           <div class="section-header">
             <div class="section-title">📦 編輯交付物說明與 AI 約束規則</div>
             <button class="btn btn-sm btn-green" id="btnAddNewDeliverable">＋ 新增自訂交付物</button>
@@ -733,13 +820,13 @@
 
       <!-- WORKSPACE 3: PROMPT TEMPLATE STUDIO -->
       <div class="ws-view" id="ws-template">
-        <section class="panel advanced-accent">
+        <section class="panel guide-purple">
           <div class="section-header">
             <div class="section-title">📜 高階 AI 指令母版與動態變數編輯器</div>
             <button class="btn btn-sm" id="btnResetTemplates">↺ 還原預設母版</button>
           </div>
           <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
-            點擊下方動態變數標籤即可插入到游標位置，完全客製化 Google AI Agent 的提示詞結構：
+            點擊下方紫色變數標籤即可插入到游標位置，完全客製化 Google AI Agent 的提示詞結構：
           </p>
           <div class="chips-wrap" id="templateVarsBar" style="margin-bottom: 14px;"></div>
 
@@ -757,10 +844,10 @@
 
     <!-- RIGHT COLUMN -->
     <div class="preview-column">
-      <section class="panel">
+      <section class="panel guide-blue">
         <div class="section-header" style="margin-bottom: 10px;">
           <div class="section-title">✨ 生成的 Google AI Agent 指令</div>
-          <button class="btn btn-sm tier-int-up" id="btnToggleManualEdit" style="border-color: var(--accent-amber); color: #fcd34d;">✏️ 手動微調</button>
+          <button class="btn btn-sm tier-int-up" id="btnToggleManualEdit" style="background:var(--web-orange-bg); border-color:var(--web-orange-border); color:var(--web-orange-dark);">✏️ 手動微調</button>
         </div>
 
         <div class="mode-tabs" id="outputModeTabs">
@@ -783,7 +870,7 @@
       </section>
 
       <!-- Drafts Manager -->
-      <section class="panel tier-int-up">
+      <section class="panel guide-green tier-int-up">
         <div class="section-header" style="margin-bottom: 10px;">
           <div class="section-title">💾 企劃草稿庫（瀏覽器本機儲存）</div>
         </div>
@@ -795,15 +882,15 @@
       </section>
 
       <!-- Gemini API Runner -->
-      <section class="panel api-card">
+      <section class="panel guide-purple">
         <button class="api-toggle" id="apiToggleBtn">
           <span>🚀 直接呼叫 Google AI (Gemini) 測試與試玩</span>
-          <span id="apiToggleIcon">▲ 收合</span>
+          <span id="apiToggleIcon" style="color:var(--web-purple);">▲ 收合</span>
         </button>
 
         <div class="api-body" id="apiBody">
-          <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">
-            🔒 安全提示：API Key 僅暫存於瀏覽器記憶體並直接連線 Google 官方 API，不會傳送至 GitHub 或任何第三方伺服器。
+          <p style="font-size: 0.73rem; color: var(--text-muted); margin-bottom: 10px;">
+            🔒 安全提示：API Key 僅暫存於瀏覽器記憶體並直接連線 Google 官方 API，不會傳送至 GitHub 或第三方伺服器。
           </p>
 
           <div class="two-col" style="margin-bottom: 10px;">
@@ -832,7 +919,7 @@
             </div>
           </div>
 
-          <div class="tier-adv-only" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 0.78rem; color: #cbd5e1;">
+          <div class="tier-adv-only" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 0.78rem; color: var(--text-body);">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="checkbox" id="chkGoogleSearch" /> 🔍 Google Search 聯網搜尋 (Grounding)
             </label>
@@ -847,31 +934,31 @@
           </div>
 
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button class="btn btn-primary" id="btnRunApi">⚡ 發送給 Google AI Agent</button>
+            <button class="btn btn-ai" id="btnRunApi">⚡ 發送給 Google AI Agent</button>
             <button class="btn btn-sm" id="btnClearChat" style="display:none;">🧹 清空對話</button>
-            <button class="btn btn-sm" id="btnPreviewGame" style="display: none; border-color: var(--accent-cyan); color: var(--accent-cyan);">▶ 試玩 HTML5 遊戲</button>
-            <span id="apiStatus" style="font-size: 0.75rem; color: var(--text-muted);"></span>
+            <button class="btn btn-sm btn-green" id="btnPreviewGame" style="display: none;">▶ 試玩 HTML5 遊戲</button>
+            <span id="apiStatus" style="font-size: 0.75rem; color: var(--text-muted); font-weight:600;"></span>
           </div>
 
           <div class="chat-log" id="chatLog"></div>
 
           <div class="followup-row" id="followupRow">
             <input type="text" id="followupInput" placeholder="繼續與 AI 互動（輸入跑團行動或修改要求）..." />
-            <button class="btn btn-primary btn-sm" id="btnSendFollowup">送出</button>
+            <button class="btn btn-ai btn-sm" id="btnSendFollowup">送出</button>
           </div>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- HTML5 Sandbox Modal (Strict allow-scripts without allow-same-origin for GitHub Pages safety) -->
+  <!-- HTML5 Sandbox Modal -->
   <div class="modal-backdrop" id="gameModal">
     <div class="modal-box">
       <div class="modal-header">
         <strong>🎮 HTML5 遊戲即時沙盒試玩</strong>
         <div style="display:flex; gap:8px; align-items:center;">
           <button class="btn btn-sm btn-zip" id="btnDownloadGameZip">📦 打包此遊戲 (.zip)</button>
-          <button class="btn btn-sm" id="btnCloseModal">✕ 關閉</button>
+          <button class="btn btn-sm btn-danger" id="btnCloseModal">✕ 關閉</button>
         </div>
       </div>
       <iframe class="modal-iframe" id="gameIframe" sandbox="allow-scripts"></iframe>
@@ -882,12 +969,10 @@
 
   <script>
   window.addEventListener("DOMContentLoaded", () => {
-    // Capture clean initial HTML snapshot before dynamic rendering
     const apiKeyInputInit = document.getElementById("apiKeyInput");
     if (apiKeyInputInit) apiKeyInputInit.value = "";
     const CLEAN_INITIAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
-    // Safe HTML attribute / content escaping
     function esc(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1134,12 +1219,12 @@
     };
 
     const PALETTES = [
-      { id: "cyber_neon", name: "賽博霓虹", colors: ["#0b0f19", "#00f0ff", "#ff007f", "#f8fafc"], desc: "深黑夜色背景 (#0b0f19)、螢光青主色 (#00f0ff)、電光洋紅強調 (#ff007f)" },
-      { id: "gb_retro", name: "復古掌機綠", colors: ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"], desc: "經典像素掌機四階草綠 (#0f380f 到 #9bbc0f)" },
-      { id: "cozy_pastel", name: "暖陽治癒", colors: ["#fdf6e3", "#f4a261", "#e76f51", "#2a9d8f"], desc: "溫暖奶油米白 (#fdf6e3)、橘粉暖色系 (#f4a261 / #e76f51)、薄荷綠點綴 (#2a9d8f)" },
-      { id: "dark_fantasy", name: "暗黑羊皮紙", colors: ["#1a1412", "#8b1e24", "#d4af37", "#e6d5b8"], desc: "深褐古舊背景 (#1a1412)、暗紅血液 (#8b1e24)、鎏金裝飾 (#d4af37)" },
-      { id: "minimal_ink", name: "極簡黑白紅", colors: ["#111111", "#ffffff", "#e11d48", "#52525b"], desc: "高對比純黑與白 (#111111 / #ffffff)，僅關鍵危險與打擊使用腥紅 (#e11d48)" },
-      { id: "deep_ocean", name: "深海秘境", colors: ["#041c2c", "#00b4d8", "#90e0ef", "#ffd166"], desc: "深海湛藍 (#041c2c)、生物發光青 (#00b4d8)、琥珀金點綴 (#ffd166)" }
+      { id: "web_classic", name: "經典網頁標準色", colors: ["#FFFFFF", "#2563EB", "#16A34A", "#DC2626"], desc: "高對比標準網頁淺色：純白背景 (#FFFFFF)、寶藍主角 (#2563EB)、翠綠獎勵 (#16A34A)、正紅危險 (#DC2626)" },
+      { id: "cozy_pastel", name: "暖陽治癒", colors: ["#FDF6E3", "#F4A261", "#E76F51", "#2A9D8F"], desc: "溫暖奶油米白 (#FDF6E3)、橘粉暖色系 (#F4A261 / #E76F51)、薄荷綠點綴 (#2A9D8F)" },
+      { id: "cyber_neon", name: "賽博霓虹", colors: ["#0B0F19", "#00F0FF", "#FF007F", "#F8FAFC"], desc: "深黑夜色背景 (#0B0F19)、螢光青主色 (#00F0FF)、電光洋紅強調 (#FF007F)" },
+      { id: "gb_retro", name: "復古掌機綠", colors: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"], desc: "經典像素掌機四階草綠 (#0F380F 到 #9BBC0F)" },
+      { id: "dark_fantasy", name: "暗黑羊皮紙", colors: ["#1A1412", "#8B1E24", "#D4AF37", "#E6D5B8"], desc: "深褐古舊背景 (#1A1412)、暗紅血液 (#8B1E24)、鎏金裝飾 (#D4AF37)" },
+      { id: "deep_ocean", name: "深海秘境", colors: ["#041C2C", "#00B4D8", "#90E0EF", "#FFD166"], desc: "深海湛藍 (#041C2C)、生物發光青 (#00B4D8)、琥珀金點綴 (#FFD166)" }
     ];
 
     const JUICE_OPTIONS = [
@@ -1197,8 +1282,8 @@
     // ==========================================
     // 2. Editable Schema & State
     // ==========================================
-    const SCHEMA_STORAGE_KEY = "game_agent_studio_schema_v4_2";
-    const DRAFT_STORAGE_KEY = "game_agent_studio_drafts_v4_2";
+    const SCHEMA_STORAGE_KEY = "game_agent_studio_schema_v4_3";
+    const DRAFT_STORAGE_KEY = "game_agent_studio_drafts_v4_3";
 
     let schema = loadSchema();
 
@@ -1230,7 +1315,7 @@
       subgenre: "經典街機 (貪吃蛇 / 彈幕射擊 / 打磚塊)",
       camera: "單一固定舞台 / 戰場棋盤視角",
       controls: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠",
-      paletteId: "cyber_neon",
+      paletteId: "web_classic",
       juice: ["螢幕震動與打擊停頓 (Screen Shake & Hitstop)", "粒子爆裂與拖尾特效", "Web Audio API 復古合成音效（無外部音檔）"],
       sliders: { pace: 4, depth: 3, punish: 3, rng: 2 },
       loop: {
@@ -1329,9 +1414,9 @@
       document.querySelectorAll(".tier-card").forEach(c => c.classList.toggle("active", c.dataset.tier === t));
 
       const badgeMap = {
-        beginner: { text: "🌱 目前：初階模式（快速體驗）", bg: "rgba(16,185,129,0.18)", col: "#6ee7b7" },
-        intermediate: { text: "⚡ 目前：進階模式（獨立企劃）", bg: "rgba(56,189,248,0.18)", col: "#7dd3fc" },
-        advanced: { text: "🔥 目前：高階模式（全能架構）", bg: "rgba(168,85,247,0.22)", col: "#e9d5ff" }
+        beginner: { text: "🌱 目前：初階模式（綠色引導）", bg: "#dcfce7", col: "#15803d" },
+        intermediate: { text: "⚡ 目前：進階模式（藍色企劃）", bg: "#dbeafe", col: "#1d4ed8" },
+        advanced: { text: "🔥 目前：高階模式（紫色架構）", bg: "#ede9fe", col: "#6d28d9" }
       };
       const hb = $("headerTierBadge");
       hb.textContent = badgeMap[t].text;
@@ -1349,7 +1434,6 @@
         switchWorkspace("designer");
         setOutputMode("oneshot");
         if (state.manualEditMode) toggleManualEdit(false);
-        // Ensure at least one beginner-compatible deliverable is active
         const beginnerIds = schema.deliverables.filter(d => d.beginner !== false).map(d => d.id);
         if (!state.deliverables.some(id => beginnerIds.includes(id))) {
           const cat = getActiveCategory();
@@ -1555,13 +1639,13 @@
     }
 
     // ==========================================
-    // 6. Schema & Template Editors (Escaped XSS-Safe)
+    // 6. Schema & Template Editors
     // ==========================================
     function renderSchemaEditor() {
       $("schemaCategoriesEditor").innerHTML = schema.categories.map((cat, idx) => `
         <div class="editor-item-card" data-cidx="${idx}">
           <div class="editor-item-header">
-            <strong style="font-size:0.88rem; color:var(--border-active);">${esc(cat.icon)} ${esc(cat.name)}</strong>
+            <strong style="font-size:0.88rem; color:var(--web-blue-dark);">${esc(cat.icon)} ${esc(cat.name)}</strong>
             <button class="btn btn-sm btn-danger" data-delcat="${idx}" ${schema.categories.length <= 1 ? 'disabled' : ''}>🗑 刪除</button>
           </div>
           <div class="two-col" style="margin-bottom:8px;">
@@ -1608,7 +1692,7 @@
       $("schemaDeliverablesEditor").innerHTML = schema.deliverables.map((d, idx) => `
         <div class="editor-item-card" data-didx="${idx}">
           <div class="editor-item-header">
-            <strong style="font-size:0.86rem; color:var(--accent-green);">📦 ${esc(d.title)}</strong>
+            <strong style="font-size:0.86rem; color:var(--web-green-dark);">📦 ${esc(d.title)}</strong>
             <button class="btn btn-sm btn-danger" data-deldeliv="${idx}">🗑 刪除</button>
           </div>
           <div class="two-col" style="margin-bottom:8px;">
@@ -1695,7 +1779,6 @@
       const pal = PALETTES.find(p => p.id === state.paletteId) || PALETTES[0];
       const titleText = state.gameTitle.trim() ? `《${state.gameTitle.trim()}》` : "（請幫我取一個有創意的遊戲名字）";
 
-      // Beginner strictly filters out hidden advanced deliverables!
       const selectedDeliv = state.tier === "beginner"
         ? schema.deliverables.filter(d => d.beginner !== false && state.deliverables.includes(d.id))
         : schema.deliverables.filter(d => state.deliverables.includes(d.id));
@@ -1773,7 +1856,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
 
       if (state.outputMode === "json" && state.tier === "advanced") {
         const jsonSpec = {
-          tier: "advanced_architect", agent: "Google_AI_GameForge_v4_2", locale: "zh-TW",
+          tier: "advanced_architect", agent: "Google_AI_GameForge_v4_3", locale: "zh-TW",
           meta: { title: vars.game_title, category: vars.category_name, subgenre: vars.subgenre, audience: vars.audience, session_length: vars.session_length, tech_stack: vars.target_tech },
           presentation: { camera: vars.camera, controls: vars.controls, palette: { name: pal.name, hex_codes: pal.colors, rule: pal.desc }, game_feel: state.juice },
           mda_tuning: state.sliders, core_loop: state.loop,
@@ -1823,7 +1906,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     });
 
     // ==========================================
-    // 8. Share URL (GitHub Pages Friendly) & ZIP Downloads
+    // 8. Share URL & ZIP Downloads
     // ==========================================
     function encodeShareState(obj) {
       const bytes = new TextEncoder().encode(JSON.stringify(obj));
@@ -1871,8 +1954,8 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     }
 
     $("btnDownloadAppZip").addEventListener("click", () => {
-      const readme = `# Google AI Agent 遊戲設計指令產生器\n\n## 包含檔案\n- index.html：完整離線版網頁應用程式（可雙擊開啟，或直接上傳至 GitHub Pages 部署）\n- studio-config.json：你目前的自訂遊戲類型庫、交付物規則與指令母版設定\n\n## 部署到 GitHub Pages\n1. 建立一個 GitHub Repository，將 index.html 上傳至根目錄。\n2. 到 Repository Settings -> Pages -> Source 選擇 Deploy from a branch (main / root)。\n3. 等待約 1 分鐘即可透過專屬網址公開使用！\n`;
-      const configJson = JSON.stringify({ version: "4.2", schema, state }, null, 2);
+      const readme = `# Google AI Agent 遊戲設計指令產生器（網頁色彩引導版）\n\n## 包含檔案\n- index.html：完整離線版網頁應用程式（可雙擊開啟，或直接上傳至 GitHub Pages 部署）\n- studio-config.json：你目前的自訂遊戲類型庫、交付物規則與指令母版設定\n\n## 部署到 GitHub Pages\n1. 建立一個 GitHub Repository，將 index.html 上傳至根目錄。\n2. 到 Repository Settings -> Pages -> Source 選擇 Deploy from a branch (main / root)。\n3. 等待約 1 分鐘即可透過專屬網址公開使用！\n`;
+      const configJson = JSON.stringify({ version: "4.3", schema, state }, null, 2);
 
       ZipBuilder.downloadZip("google-ai-game-design-studio.zip", [
         { name: "index.html", content: CLEAN_INITIAL_HTML },
@@ -1886,7 +1969,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       const cat = getActiveCategory() || { name: "自訂遊戲" };
       const slug = slugifyName(state.gameTitle, "game-design-project");
       const promptMd = getActivePromptText();
-      const stateJson = JSON.stringify({ version: "4.2", exportedAt: new Date().toISOString(), state }, null, 2);
+      const stateJson = JSON.stringify({ version: "4.3", exportedAt: new Date().toISOString(), state }, null, 2);
       const summaryMd = `# ${state.gameTitle.trim() || "未命名遊戲企劃"}\n\n- **設計階級**：${state.tier}\n- **遊戲類型**：${cat.name} (${state.subgenre})\n- **核心循環**：${state.loop.action} -> ${state.loop.reward} -> ${state.loop.progress}\n- **技術棧**：${state.targetTech}\n\n## 檔案說明\n- \`prompt.md\`：可直接貼給 Google Gemini / AI Studio 的完整設計指令\n- \`project-state.json\`：專案設定參數檔（可匯回產生器繼續修改）\n${latestExtractedHtml ? "- `playable-game.html`：AI 已產出的可遊玩 HTML5 遊戲本體\n" : ""}`;
 
       const files = [
@@ -1925,11 +2008,11 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     const PRESETS = {
       arcade: {
         categoryId: "playable_mini", subgenre: "經典街機 (貪吃蛇 / 彈幕射擊 / 打磚塊)",
-        camera: "單一固定舞台 / 戰場棋盤視角", controls: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠", paletteId: "cyber_neon",
+        camera: "單一固定舞台 / 戰場棋盤視角", controls: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠", paletteId: "web_classic",
         juice: ["螢幕震動與打擊停頓 (Screen Shake & Hitstop)", "粒子爆裂與拖尾特效", "Web Audio API 復古合成音效（無外部音檔）"],
         sliders: { pace: 5, depth: 3, punish: 3, rng: 2 },
-        loop: { action: "移動並精準展開反彈力場接住敵人霓虹子彈", reward: "子彈倍速反彈擊破敵機，累積連擊倍率", progress: "進入過載子彈時間，迎戰更高速 Boss 彈幕" },
-        gameTitle: "霓虹矩陣：反彈協議", sessionLength: "碎片化 1-3 分鐘極速一局（Game Jam 原型）",
+        loop: { action: "移動並精準展開反彈力場接住敵人子彈", reward: "子彈倍速反彈擊破敵機，累積連擊倍率", progress: "進入過載子彈時間，迎戰更高速 Boss 彈幕" },
+        gameTitle: "矩陣防線：反彈協議", sessionLength: "碎片化 1-3 分鐘極速一局（Game Jam 原型）",
         protagonist: "裝備反彈力場的故障偵察無人機", flaw: "完全沒有主動武器，且連開護盾會快速累積過熱值",
         winCond: "撐過 5 波彈幕並反殺母艦核心", loseCond: "裝甲歸零（承受 3 次直接命中）",
         themes: ["霓虹復古像素", "賽博龐克 (Cyberpunk)"], mechanics: ["物理碰撞與反彈", "連擊倍率計分", "難度隨時間遞增"], keywords: ["完美彈反", "過熱懲罰"],
@@ -1991,7 +2074,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       const drafts = loadDrafts();
       if (!drafts.length) { $("draftList").innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">尚無已儲存的草稿</span>`; return; }
       $("draftList").innerHTML = drafts.map((d, idx) => `
-        <span class="chip active" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:#d1fae5;">
+        <span class="chip active" style="background:var(--web-green-bg); border-color:var(--web-green); color:var(--web-green-dark);">
           <span data-loaddraft="${idx}" style="cursor:pointer;">📄 ${esc(d.name)}</span>
           <span class="chip-del" data-deldraft="${idx}">×</span>
         </span>
@@ -2018,7 +2101,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     });
 
     $("btnExportSchema").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ version: "4.2", schema, state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ version: "4.3", schema, state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob); const a = document.createElement("a");
       a.href = url; a.download = `game-agent-studio-config.json`; a.click(); URL.revokeObjectURL(url);
       showToast("📤 已匯出設定檔 (.json)");
@@ -2107,7 +2190,6 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         const p = PRESETS[btn.dataset.preset];
         if (p) {
           Object.assign(state, JSON.parse(JSON.stringify(p)));
-          // If currently in beginner tier, ensure preset deliverable matches beginner view
           applyTierUI();
           showToast("⚡ 已載入範本");
         }
