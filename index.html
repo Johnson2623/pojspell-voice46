@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Google AI Agent 遊戲設計指令產生器 v4.1 | 含一鍵打包 .zip</title>
+  <title>Google AI Agent 遊戲設計指令產生器 | Game Design Studio</title>
   <style>
     :root {
       --bg-main: #070b12;
@@ -98,7 +98,7 @@
 
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 18, 0.9);
+      background: rgba(7, 11, 18, 0.92);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -113,7 +113,7 @@
       width: 38px; height: 38px; border-radius: 10px; background: var(--gemini-grad);
       display: flex; align-items: center; justify-content: center; font-size: 19px;
     }
-    .brand h1 { font-size: 1.06rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.04rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand p { font-size: 0.74rem; color: var(--text-muted); }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -131,6 +131,7 @@
     .btn-zip:hover { opacity: 0.92; }
     .btn-dice { background: linear-gradient(135deg, #f59e0b, #ec4899); border: none; color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn-xs { padding: 3px 8px; font-size: 0.71rem; }
     .btn-green { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
     .btn-green:hover { background: rgba(16, 185, 129, 0.12); border-color: var(--accent-green); }
     .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
@@ -149,13 +150,26 @@
     .ws-tab.active { background: rgba(56, 189, 248, 0.12); color: #e0f2fe; border-color: var(--border-active); }
 
     .container {
-      max-width: 1540px; margin: 0 auto; padding: 16px 24px 32px;
-      display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 22px; align-items: start;
+      max-width: 1540px; margin: 0 auto; padding: 16px 24px 36px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; align-items: start;
     }
     @media (max-width: 1140px) { .container { grid-template-columns: 1fr; } }
 
     .ws-view { display: none; }
     .ws-view.active { display: block; }
+
+    /* Beginner Quick Guide Banner */
+    .beginner-guide {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 11px 15px;
+      margin-bottom: 16px;
+      font-size: 0.82rem;
+      color: #d1fae5;
+      display: none;
+    }
+    .beginner-guide.visible { display: block; }
 
     .panel {
       background: var(--bg-card); border: 1px solid var(--border);
@@ -194,7 +208,7 @@
     }
     .cat-card:hover { border-color: #475569; background: #131c31; }
     .cat-card.active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.09); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
-    .cat-card .cat-top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .cat-card .cat-top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; color: var(--text-main); }
     .cat-card .cat-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
 
     .field-group { margin-bottom: 14px; }
@@ -275,8 +289,17 @@
     }
     .var-pill:hover { background: rgba(168, 85, 247, 0.28); }
 
-    .preview-column { position: sticky; top: 76px; }
-    @media (max-width: 1140px) { .preview-column { position: static; } }
+    /* Right Sticky Independent Scroll Column (Prevents cutoff on laptops) */
+    .preview-column {
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 1140px) {
+      .preview-column { position: static; max-height: none; overflow-y: visible; padding-right: 0; }
+    }
 
     .mode-tabs {
       display: flex; gap: 6px; background: var(--bg-input); padding: 4px;
@@ -291,11 +314,11 @@
     .prompt-box {
       background: #05080f; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
       font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.79rem;
-      line-height: 1.56; color: #e2e8f0; max-height: 380px; overflow-y: auto;
+      line-height: 1.56; color: #e2e8f0; max-height: 350px; overflow-y: auto;
       white-space: pre-wrap; word-break: break-word;
     }
 
-    .prompt-manual-editor { min-height: 350px; max-height: 450px; background: #05080f; border-color: var(--accent-amber); display: none; }
+    .prompt-manual-editor { min-height: 320px; max-height: 430px; background: #05080f; border-color: var(--accent-amber); display: none; }
     .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
     .token-est { font-size: 0.74rem; color: var(--text-muted); }
 
@@ -312,7 +335,8 @@
     .chat-msg { padding: 10px 12px; border-radius: 8px; font-size: 0.81rem; white-space: pre-wrap; word-break: break-word; }
     .chat-msg.user { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); align-self: flex-end; max-width: 90%; }
     .chat-msg.model { background: #0d1424; border: 1px solid var(--border); width: 100%; }
-    .chat-role { font-size: 0.7rem; font-weight: 800; color: var(--accent-cyan); margin-bottom: 4px; }
+    .chat-msg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .chat-role { font-size: 0.7rem; font-weight: 800; color: var(--accent-cyan); }
     .chat-msg.model .chat-role { color: var(--accent-purple); }
     .followup-row { display: none; gap: 8px; margin-top: 10px; }
     .followup-row.visible { display: flex; }
@@ -379,11 +403,12 @@
       <div class="brand">
         <div class="brand-icon">🎮</div>
         <div>
-          <h1>Google AI Agent 遊戲設計指令產生器 <span class="tier-badge" id="headerTierBadge" style="background:rgba(56,189,248,0.18); color:#7dd3fc;">⚡ 目前：進階模式</span></h1>
-          <p>支援瀏覽器直接打包 .zip 下載，並依「初階 / 進階 / 高階」動態調整能力與參數</p>
+          <h1>Google AI Agent 遊戲設計指令產生器 <span class="tier-badge" id="headerTierBadge">⚡ 目前：進階模式</span></h1>
+          <p>純前端單檔架構（可部署於 GitHub Pages），支援分享連結、一鍵打包 .zip 與即時沙盒試玩</p>
         </div>
       </div>
       <div class="header-actions">
+        <button class="btn" id="btnShareUrl" title="產生包含目前設計參數的分享網址">🔗 複製分享連結</button>
         <button class="btn btn-zip" id="btnDownloadAppZip" title="將本產生器程式、使用說明與設定檔打包成 ZIP 下載">📦 下載本程式 (.zip)</button>
         <button class="btn btn-dice" id="btnRandom">🎲 靈感骰子</button>
         <button class="btn tier-adv-only" id="btnExportSchema">📤 匯出設定 (.json)</button>
@@ -409,6 +434,10 @@
 
       <!-- WORKSPACE 1: GAME DESIGNER -->
       <div class="ws-view active" id="ws-designer">
+        <div class="beginner-guide" id="beginnerGuide">
+          🌱 <strong>初階快速上手 3 步驟：</strong>① 挑選你想做的遊戲類型與配色 ➔ ② 寫下名稱或想玩的創意點子 ➔ ③ 點擊右側「<strong>📋 一鍵複製指令</strong>」貼進 Gemini，或直接填入 API Key 按「<strong>⚡ 發送</strong>」立刻試玩！
+        </div>
+
         <div class="preset-bar">
           <span class="preset-label">⚡ 快速範本：</span>
           <button class="btn btn-sm" data-preset="arcade">👾 霓虹彈反射擊</button>
@@ -688,7 +717,7 @@
             <button class="btn btn-sm btn-green" id="btnAddNewCategory">＋ 新增自訂遊戲類型</button>
           </div>
           <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">
-            修改名稱、詳細說明、子類型或推薦機制後，會即時同步到工作台與 AI 指令中並自動儲存。
+            修改名稱、詳細說明、子類型或推薦機制後，會即時同步到工作台與 AI 指令中並自動儲存於瀏覽器本機。
           </p>
           <div id="schemaCategoriesEditor"></div>
         </section>
@@ -773,20 +802,18 @@
         </button>
 
         <div class="api-body" id="apiBody">
+          <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 10px;">
+            🔒 安全提示：API Key 僅暫存於瀏覽器記憶體並直接連線 Google 官方 API，不會傳送至 GitHub 或任何第三方伺服器。
+          </p>
+
           <div class="two-col" style="margin-bottom: 10px;">
             <div>
-              <label class="field-label" for="apiKeyInput">Gemini API Key（選填，僅存記憶體）</label>
-              <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+              <label class="field-label" for="apiKeyInput">Gemini API Key（選填）</label>
+              <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
             </div>
             <div class="tier-int-up">
               <label class="field-label" for="modelSelect">Google AI 模型</label>
-              <select id="modelSelect">
-                <option value="gemini-3.8-flash">gemini-3.8-flash（通用推薦）</option>
-                <option value="gemini-4-hydrogen" class="tier-adv-only">gemini-4-hydrogen（高效 Agent）</option>
-                <option value="gemini-4-neon" class="tier-adv-only">gemini-4-neon（深度程式/設計）</option>
-                <option value="gemini-4-carbon" class="tier-adv-only">gemini-4-carbon（旗艦複雜架構）</option>
-                <option value="custom" class="tier-adv-only">自訂模型 ID...</option>
-              </select>
+              <select id="modelSelect"></select>
             </div>
           </div>
 
@@ -797,12 +824,7 @@
           <div class="two-col tier-int-up" style="margin-bottom: 10px;">
             <div>
               <label class="field-label" for="thinkingLevelSelect">🧠 思考深度 (thinkingLevel)</label>
-              <select id="thinkingLevelSelect">
-                <option value="low">low（快速回應）</option>
-                <option value="medium" selected>medium（平衡推薦）</option>
-                <option value="high">high（深度推理與架構）</option>
-                <option value="xhigh" class="tier-adv-only">xhigh（極限深度・Hydrogen）</option>
-              </select>
+              <select id="thinkingLevelSelect"></select>
             </div>
             <div class="tier-adv-only">
               <label class="field-label" for="maxTokensInput">📏 Max Output Tokens</label>
@@ -842,7 +864,7 @@
     </div>
   </main>
 
-  <!-- HTML5 Sandbox Modal -->
+  <!-- HTML5 Sandbox Modal (Strict allow-scripts without allow-same-origin for GitHub Pages safety) -->
   <div class="modal-backdrop" id="gameModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -852,18 +874,31 @@
           <button class="btn btn-sm" id="btnCloseModal">✕ 關閉</button>
         </div>
       </div>
-      <iframe class="modal-iframe" id="gameIframe" sandbox="allow-scripts allow-same-origin"></iframe>
+      <iframe class="modal-iframe" id="gameIframe" sandbox="allow-scripts"></iframe>
     </div>
   </div>
 
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    // Capture clean initial HTML snapshot before dynamic DOM population
+  window.addEventListener("DOMContentLoaded", () => {
+    // Capture clean initial HTML snapshot before dynamic rendering
+    const apiKeyInputInit = document.getElementById("apiKeyInput");
+    if (apiKeyInputInit) apiKeyInputInit.value = "";
     const CLEAN_INITIAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 
+    // Safe HTML attribute / content escaping
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     // ==========================================
-    // 0. Pure-JS Client-Side ZIP Packager (Zero Dependencies, UTF-8 + CRC32)
+    // 0. Pure-JS Client-Side ZIP Packager
     // ==========================================
     const ZipBuilder = (() => {
       const CRC_TABLE = (() => {
@@ -878,17 +913,16 @@
 
       function crc32(bytes) {
         let c = 0xFFFFFFFF;
-        for (let i = 0; i < bytes.length; i++) {
-          c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-        }
+        for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
         return (c ^ 0xFFFFFFFF) >>> 0;
       }
 
       function getDosDateTime() {
         const d = new Date();
-        const dosTime = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >> 1) & 0x1F);
-        const dosDate = (((Math.max(1980, d.getFullYear()) - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
-        return { dosTime, dosDate };
+        return {
+          dosTime: ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >> 1) & 0x1F),
+          dosDate: (((Math.max(1980, d.getFullYear()) - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F)
+        };
       }
 
       function buildZipBlob(files) {
@@ -904,53 +938,48 @@
           const crc = crc32(dataBytes);
           const size = dataBytes.length;
 
-          // Local file header (30 bytes + filename)
           const lh = new ArrayBuffer(30 + nameBytes.length);
           const ldv = new DataView(lh);
-          ldv.setUint32(0, 0x04034b50, true); // Local file header signature
-          ldv.setUint16(4, 20, true);         // Version needed (2.0)
-          ldv.setUint16(6, 0x0800, true);     // Bit 11: UTF-8 filename encoding
-          ldv.setUint16(8, 0, true);          // Compression method: 0 (Store)
+          ldv.setUint32(0, 0x04034b50, true);
+          ldv.setUint16(4, 20, true);
+          ldv.setUint16(6, 0x0800, true);
+          ldv.setUint16(8, 0, true);
           ldv.setUint16(10, dosTime, true);
           ldv.setUint16(12, dosDate, true);
           ldv.setUint32(14, crc, true);
-          ldv.setUint32(18, size, true);      // Compressed size
-          ldv.setUint32(22, size, true);      // Uncompressed size
+          ldv.setUint32(18, size, true);
+          ldv.setUint32(22, size, true);
           ldv.setUint16(26, nameBytes.length, true);
-          ldv.setUint16(28, 0, true);         // Extra field length
+          ldv.setUint16(28, 0, true);
           new Uint8Array(lh, 30).set(nameBytes);
-
           localParts.push(new Uint8Array(lh), dataBytes);
 
-          // Central directory header (46 bytes + filename)
           const ch = new ArrayBuffer(46 + nameBytes.length);
           const cdv = new DataView(ch);
-          cdv.setUint32(0, 0x02014b50, true); // Central file header signature
-          cdv.setUint16(4, 20, true);         // Version made by
-          cdv.setUint16(6, 20, true);         // Version needed
-          cdv.setUint16(8, 0x0800, true);     // UTF-8 flag
-          cdv.setUint16(10, 0, true);         // Store
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
           cdv.setUint16(12, dosTime, true);
           cdv.setUint16(14, dosDate, true);
           cdv.setUint32(16, crc, true);
           cdv.setUint32(20, size, true);
           cdv.setUint32(24, size, true);
           cdv.setUint16(28, nameBytes.length, true);
-          cdv.setUint16(30, 0, true);         // Extra field length
-          cdv.setUint16(32, 0, true);         // Comment length
-          cdv.setUint16(34, 0, true);         // Disk number start
-          cdv.setUint16(36, 0, true);         // Internal attributes
-          cdv.setUint32(38, 0, true);         // External attributes
-          cdv.setUint32(42, offset, true);    // Relative offset of local header
+          cdv.setUint16(30, 0, true);
+          cdv.setUint16(32, 0, true);
+          cdv.setUint16(34, 0, true);
+          cdv.setUint16(36, 0, true);
+          cdv.setUint32(38, 0, true);
+          cdv.setUint32(42, offset, true);
           new Uint8Array(ch, 46).set(nameBytes);
-
           centralParts.push(new Uint8Array(ch));
+
           offset += 30 + nameBytes.length + size;
         }
 
         const cdSize = centralParts.reduce((acc, p) => acc + p.length, 0);
-
-        // End of central directory record (22 bytes)
         const eocd = new ArrayBuffer(22);
         const edv = new DataView(eocd);
         edv.setUint32(0, 0x06054b50, true);
@@ -1031,7 +1060,7 @@
     ];
 
     const DEFAULT_DELIVERABLES = [
-      { id: "playable_html", beginner: true, title: "單檔 HTML5 可遊玩遊戲程式", desc: "含開始/遊玩/結算畫面，瀏覽器直接執行", rule: "產出單一完整 HTML 檔案（內嵌 CSS 與 JS），套用色彩盤 {{palette_name}}（{{palette_desc}}），包含「開始畫面、計分 HUD、Game Over 與重玩按鈕」，確保 60fps 流暢運行。" },
+      { id: "playable_html", beginner: true, title: "單檔 HTML5 可遊玩遊戲程式", desc: "含開始/遊玩/結算畫面，瀏覽器直接執行", rule: "產出單一完整 HTML 檔案（內嵌 CSS 與 JS，無外部素材網址），套用色彩盤 {{palette_name}}（{{palette_desc}}），包含「開始畫面、計分 HUD、Game Over 與重玩按鈕」；分數記錄請使用記憶體變數（或以 try/catch 包裹 localStorage），確保在沙盒 iframe 中 60fps 流暢運行。" },
       { id: "gm_play_mode", beginner: true, title: "立即啟動「AI 主持人遊玩模式」", desc: "建立起始情境與狀態欄，等待玩家輸入第一回合行動", rule: "每次回覆末尾附帶【狀態欄（HP/資源/位置）】與【3 個行動選項 + 自訂輸入提示】，不要替玩家做決定。" },
       { id: "gdd_lite", beginner: true, title: "極簡核心玩法說明", desc: "用簡單條列說明怎麼操作、怎麼得分與輸贏規則", rule: "開頭用 5 行以內簡明列出操作方式、得分邏輯與勝負條件。" },
       { id: "rulebook_cards", beginner: true, title: "完整規則書與範例卡牌/道具表", desc: "含勝利條件、回合流程與 15+ 張具體效果卡", rule: "定義設置流程、回合階段、勝負判定，並以 Markdown 表格列出至少 15 張具協同效應的卡牌。" },
@@ -1168,8 +1197,8 @@
     // ==========================================
     // 2. Editable Schema & State
     // ==========================================
-    const SCHEMA_STORAGE_KEY = "game_agent_studio_schema_v4";
-    const DRAFT_STORAGE_KEY = "game_agent_studio_drafts_v4";
+    const SCHEMA_STORAGE_KEY = "game_agent_studio_schema_v4_2";
+    const DRAFT_STORAGE_KEY = "game_agent_studio_drafts_v4_2";
 
     let schema = loadSchema();
 
@@ -1192,7 +1221,7 @@
     }
 
     function saveSchema() {
-      localStorage.setItem(SCHEMA_STORAGE_KEY, JSON.stringify(schema));
+      try { localStorage.setItem(SCHEMA_STORAGE_KEY, JSON.stringify(schema)); } catch {}
     }
 
     const state = {
@@ -1229,14 +1258,72 @@
       mathModel: "標準偽隨機 (Math.random) 搭配固定難度斜率",
       engRigor: [ENG_RIGOR_OPTIONS[0], ENG_RIGOR_OPTIONS[2]],
       outputMode: "oneshot",
-      manualEditMode: false
+      manualEditMode: false,
+      modelId: "gemini-3.8-flash",
+      thinkingLevel: "medium"
     };
 
     const $ = id => document.getElementById(id);
 
+    function setSelectValueSafe(selectEl, val) {
+      if (!val) return;
+      const exists = Array.from(selectEl.options).some(opt => opt.value === val);
+      if (!exists) {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = `自訂：${val}`;
+        selectEl.appendChild(opt);
+      }
+      selectEl.value = val;
+    }
+
     // ==========================================
-    // 3. Tier Controller
+    // 3. Tier Controller & Dynamic Model Select
     // ==========================================
+    function rebuildApiOptionsForTier() {
+      const mSel = $("modelSelect");
+      const prevModel = state.modelId || mSel.value || "gemini-3.8-flash";
+      const modelList = state.tier === "advanced"
+        ? [
+            { v: "gemini-3.8-flash", t: "gemini-3.8-flash（通用推薦）" },
+            { v: "gemini-4-hydrogen", t: "gemini-4-hydrogen（高效 Agent）" },
+            { v: "gemini-4-neon", t: "gemini-4-neon（深度程式/設計）" },
+            { v: "gemini-4-carbon", t: "gemini-4-carbon（旗艦複雜架構）" },
+            { v: "custom", t: "自訂模型 ID..." }
+          ]
+        : [
+            { v: "gemini-3.8-flash", t: "gemini-3.8-flash（快速推薦）" }
+          ];
+
+      mSel.innerHTML = modelList.map(m => `<option value="${esc(m.v)}">${esc(m.t)}</option>`).join("");
+      state.modelId = modelList.some(m => m.v === prevModel) ? prevModel : "gemini-3.8-flash";
+      mSel.value = state.modelId;
+      $("customModelWrap").style.display = state.modelId === "custom" ? "block" : "none";
+
+      const tSel = $("thinkingLevelSelect");
+      const prevThink = state.thinkingLevel || tSel.value || "medium";
+      const thinkList = state.tier === "advanced"
+        ? [
+            { v: "low", t: "low（快速回應）" },
+            { v: "medium", t: "medium（平衡推薦）" },
+            { v: "high", t: "high（深度推理與架構）" },
+            { v: "xhigh", t: "xhigh（極限深度・Hydrogen）" }
+          ]
+        : [
+            { v: "low", t: "low（快速回應）" },
+            { v: "medium", t: "medium（平衡推薦）" },
+            { v: "high", t: "high（深度推理）" }
+          ];
+
+      tSel.innerHTML = thinkList.map(x => `<option value="${esc(x.v)}">${esc(x.t)}</option>`).join("");
+      if (state.tier === "beginner") {
+        state.thinkingLevel = "low";
+      } else {
+        state.thinkingLevel = thinkList.some(x => x.v === prevThink) ? prevThink : "medium";
+      }
+      tSel.value = state.thinkingLevel;
+    }
+
     function applyTierUI() {
       const t = state.tier;
       document.querySelectorAll(".tier-card").forEach(c => c.classList.toggle("active", c.dataset.tier === t));
@@ -1251,6 +1338,7 @@
       hb.style.background = badgeMap[t].bg;
       hb.style.color = badgeMap[t].col;
 
+      $("beginnerGuide").classList.toggle("visible", t === "beginner");
       document.querySelectorAll(".tier-int-up").forEach(el => el.classList.toggle("tier-hidden", t === "beginner"));
       document.querySelectorAll(".tier-adv-only").forEach(el => el.classList.toggle("tier-hidden", t !== "advanced"));
 
@@ -1260,16 +1348,20 @@
       if (t === "beginner") {
         switchWorkspace("designer");
         setOutputMode("oneshot");
-        $("modelSelect").value = "gemini-3.8-flash";
-        $("thinkingLevelSelect").value = "low";
         if (state.manualEditMode) toggleManualEdit(false);
+        // Ensure at least one beginner-compatible deliverable is active
+        const beginnerIds = schema.deliverables.filter(d => d.beginner !== false).map(d => d.id);
+        if (!state.deliverables.some(id => beginnerIds.includes(id))) {
+          const cat = getActiveCategory();
+          const fallback = (cat?.defaultDeliverables || []).find(id => beginnerIds.includes(id)) || beginnerIds[0];
+          if (fallback) state.deliverables = [fallback];
+        }
       } else if (t === "intermediate") {
         if ($("ws-template").classList.contains("active")) switchWorkspace("designer");
         if (state.outputMode === "json") setOutputMode("oneshot");
-        if ($("modelSelect").value.startsWith("gemini-4")) $("modelSelect").value = "gemini-3.8-flash";
-        if ($("thinkingLevelSelect").value === "xhigh") $("thinkingLevelSelect").value = "high";
       }
 
+      rebuildApiOptionsForTier();
       renderDesigner();
     }
 
@@ -1289,6 +1381,7 @@
       document.querySelectorAll(".ws-tab").forEach(t => t.classList.toggle("active", t.dataset.ws === wsName));
       document.querySelectorAll(".ws-view").forEach(v => v.classList.toggle("active", v.id === `ws-${wsName}`));
     }
+    window.switchWorkspace = switchWorkspace;
     document.querySelectorAll(".ws-tab").forEach(tab => tab.addEventListener("click", () => switchWorkspace(tab.dataset.ws)));
 
     function setOutputMode(mode) {
@@ -1310,9 +1403,9 @@
 
     function renderCategories() {
       $("categoryGrid").innerHTML = schema.categories.map(cat => `
-        <button type="button" class="cat-card ${state.categoryId === cat.id ? 'active' : ''}" data-cat="${cat.id}">
-          <div class="cat-top"><span>${cat.icon}</span><span>${cat.name}</span></div>
-          <div class="cat-desc">${cat.desc}</div>
+        <button type="button" class="cat-card ${state.categoryId === cat.id ? 'active' : ''}" data-cat="${esc(cat.id)}">
+          <div class="cat-top"><span>${esc(cat.icon)}</span><span>${esc(cat.name)}</span></div>
+          <div class="cat-desc">${esc(cat.desc)}</div>
         </button>
       `).join("");
 
@@ -1337,7 +1430,7 @@
       const cat = getActiveCategory();
       if (!cat) return;
       $("subgenreChips").innerHTML = cat.subgenres.map(sub => `
-        <span class="chip ${state.subgenre === sub ? 'active' : ''}" data-sub="${sub}">${sub}</span>
+        <span class="chip ${state.subgenre === sub ? 'active' : ''}" data-sub="${esc(sub)}">${esc(sub)}</span>
       `).join("");
       $("subgenreChips").querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => { state.subgenre = chip.dataset.sub; renderSubgenres(); updatePrompt(); });
@@ -1346,9 +1439,9 @@
 
     function renderPalettes() {
       $("paletteGrid").innerHTML = PALETTES.map(p => `
-        <button type="button" class="palette-card ${state.paletteId === p.id ? 'active' : ''}" data-pal="${p.id}">
-          <div class="palette-swatches">${p.colors.map(c => `<span class="swatch" style="background:${c}"></span>`).join("")}</div>
-          <span class="palette-name">${p.name}</span>
+        <button type="button" class="palette-card ${state.paletteId === p.id ? 'active' : ''}" data-pal="${esc(p.id)}">
+          <div class="palette-swatches">${p.colors.map(c => `<span class="swatch" style="background:${esc(c)}"></span>`).join("")}</div>
+          <span class="palette-name">${esc(p.name)}</span>
         </button>
       `).join("");
       $("paletteGrid").querySelectorAll(".palette-card").forEach(card => {
@@ -1359,14 +1452,15 @@
     function renderChipsToggle(containerId, baseItems, stateArray, colorClass, extraItems = []) {
       const all = [...new Set([...baseItems, ...extraItems])];
       $(containerId).innerHTML = all.map(item => `
-        <span class="chip ${colorClass} ${stateArray.includes(item) ? 'active' : ''}" data-val="${item}">${item}</span>
+        <span class="chip ${colorClass} ${stateArray.includes(item) ? 'active' : ''}" data-val="${esc(item)}">${esc(item)}</span>
       `).join("");
       $(containerId).querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => {
           const val = chip.dataset.val;
           const idx = stateArray.indexOf(val);
           if (idx >= 0) stateArray.splice(idx, 1); else stateArray.push(val);
-          renderDesigner();
+          renderChipsToggle(containerId, baseItems, stateArray, colorClass, extraItems);
+          updatePrompt();
         });
       });
     }
@@ -1376,7 +1470,7 @@
       const rec = cat?.recommendedMechanics || [];
       const unique = [...new Set([...rec, ...BASE_MECHANICS, ...schema.customMechanics])];
       $("mechanicChips").innerHTML = unique.map(m => `
-        <span class="chip ${state.mechanics.includes(m) ? 'active' : ''}" data-mech="${m}">${rec.includes(m) ? '★ ' : ''}${m}</span>
+        <span class="chip ${state.mechanics.includes(m) ? 'active' : ''}" data-mech="${esc(m)}">${rec.includes(m) ? '★ ' : ''}${esc(m)}</span>
       `).join("");
       $("mechanicChips").querySelectorAll(".chip").forEach(chip => {
         chip.addEventListener("click", () => {
@@ -1391,7 +1485,7 @@
     function renderKeywords() {
       if (!state.keywords.length) { $("keywordChips").innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">尚未加入專屬關鍵詞</span>`; return; }
       $("keywordChips").innerHTML = state.keywords.map(kw => `
-        <span class="chip amber active">${kw}<span class="chip-del" data-delkw="${kw}">×</span></span>
+        <span class="chip amber active">${esc(kw)}<span class="chip-del" data-delkw="${esc(kw)}">×</span></span>
       `).join("");
       $("keywordChips").querySelectorAll("[data-delkw]").forEach(btn => {
         btn.addEventListener("click", () => { state.keywords = state.keywords.filter(k => k !== btn.dataset.delkw); renderKeywords(); updatePrompt(); });
@@ -1404,8 +1498,8 @@
         const checked = state.deliverables.includes(d.id);
         return `
           <label class="check-item ${checked ? 'checked' : ''}">
-            <input type="checkbox" value="${d.id}" ${checked ? 'checked' : ''} />
-            <div class="check-text"><strong>${d.title}</strong><span>${d.desc}</span></div>
+            <input type="checkbox" value="${esc(d.id)}" ${checked ? 'checked' : ''} />
+            <div class="check-text"><strong>${esc(d.title)}</strong><span>${esc(d.desc)}</span></div>
           </label>
         `;
       }).join("");
@@ -1438,45 +1532,55 @@
       renderChipsToggle("engRigorChips", ENG_RIGOR_OPTIONS, state.engRigor, "purple");
       renderDeliverables(); syncSlidersUI();
 
-      $("cameraSelect").value = state.camera; $("controlSelect").value = state.controls;
-      $("loopAction").value = state.loop.action; $("loopReward").value = state.loop.reward; $("loopProgress").value = state.loop.progress;
-      $("gameTitle").value = state.gameTitle; $("sessionLength").value = state.sessionLength;
-      $("protagonistInput").value = state.protagonist; $("flawInput").value = state.flaw;
-      $("winCondInput").value = state.winCond; $("loseCondInput").value = state.loseCond;
-      $("economySelect").value = state.economy; $("audienceSelect").value = state.audience;
-      $("customNotes").value = state.customNotes; $("targetTech").value = state.targetTech;
-      $("reasoningStyle").value = state.reasoningStyle; $("archPatternSelect").value = state.archPattern;
-      $("mathModelSelect").value = state.mathModel;
+      setSelectValueSafe($("cameraSelect"), state.camera);
+      setSelectValueSafe($("controlSelect"), state.controls);
+      setSelectValueSafe($("sessionLength"), state.sessionLength);
+      setSelectValueSafe($("economySelect"), state.economy);
+      setSelectValueSafe($("audienceSelect"), state.audience);
+      setSelectValueSafe($("targetTech"), state.targetTech);
+      setSelectValueSafe($("reasoningStyle"), state.reasoningStyle);
+      setSelectValueSafe($("archPatternSelect"), state.archPattern);
+      setSelectValueSafe($("mathModelSelect"), state.mathModel);
+
+      $("loopAction").value = state.loop.action;
+      $("loopReward").value = state.loop.reward;
+      $("loopProgress").value = state.loop.progress;
+      $("gameTitle").value = state.gameTitle;
+      $("protagonistInput").value = state.protagonist;
+      $("flawInput").value = state.flaw;
+      $("winCondInput").value = state.winCond;
+      $("loseCondInput").value = state.loseCond;
+      $("customNotes").value = state.customNotes;
       updatePrompt();
     }
 
     // ==========================================
-    // 6. Schema & Template Editors
+    // 6. Schema & Template Editors (Escaped XSS-Safe)
     // ==========================================
     function renderSchemaEditor() {
       $("schemaCategoriesEditor").innerHTML = schema.categories.map((cat, idx) => `
         <div class="editor-item-card" data-cidx="${idx}">
           <div class="editor-item-header">
-            <strong style="font-size:0.88rem; color:var(--border-active);">${cat.icon} ${cat.name}</strong>
+            <strong style="font-size:0.88rem; color:var(--border-active);">${esc(cat.icon)} ${esc(cat.name)}</strong>
             <button class="btn btn-sm btn-danger" data-delcat="${idx}" ${schema.categories.length <= 1 ? 'disabled' : ''}>🗑 刪除</button>
           </div>
           <div class="two-col" style="margin-bottom:8px;">
             <div>
               <label class="field-label">圖示 + 名稱</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" value="${cat.icon}" data-ce="icon" style="width:58px; text-align:center;" />
-                <input type="text" value="${cat.name}" data-ce="name" />
+                <input type="text" value="${esc(cat.icon)}" data-ce="icon" style="width:58px; text-align:center;" />
+                <input type="text" value="${esc(cat.name)}" data-ce="name" />
               </div>
             </div>
-            <div><label class="field-label">預設技術棧</label><input type="text" value="${cat.defaultTech || ''}" data-ce="defaultTech" /></div>
+            <div><label class="field-label">預設技術棧</label><input type="text" value="${esc(cat.defaultTech || '')}" data-ce="defaultTech" /></div>
           </div>
           <div class="field-group" style="margin-bottom:8px;">
             <label class="field-label">類型詳細說明</label>
-            <input type="text" value="${cat.desc}" data-ce="desc" />
+            <input type="text" value="${esc(cat.desc)}" data-ce="desc" />
           </div>
           <div class="two-col">
-            <div><label class="field-label">細分子類型（半形逗號 , 分隔）</label><input type="text" value="${(cat.subgenres || []).join(', ')}" data-ce="subgenres" /></div>
-            <div><label class="field-label">推薦機制（半形逗號 , 分隔）</label><input type="text" value="${(cat.recommendedMechanics || []).join(', ')}" data-ce="recommendedMechanics" /></div>
+            <div><label class="field-label">細分子類型（半形逗號 , 分隔）</label><input type="text" value="${esc((cat.subgenres || []).join(', '))}" data-ce="subgenres" /></div>
+            <div><label class="field-label">推薦機制（半形逗號 , 分隔）</label><input type="text" value="${esc((cat.recommendedMechanics || []).join(', '))}" data-ce="recommendedMechanics" /></div>
           </div>
         </div>
       `).join("");
@@ -1504,14 +1608,14 @@
       $("schemaDeliverablesEditor").innerHTML = schema.deliverables.map((d, idx) => `
         <div class="editor-item-card" data-didx="${idx}">
           <div class="editor-item-header">
-            <strong style="font-size:0.86rem; color:var(--accent-green);">📦 ${d.title}</strong>
+            <strong style="font-size:0.86rem; color:var(--accent-green);">📦 ${esc(d.title)}</strong>
             <button class="btn btn-sm btn-danger" data-deldeliv="${idx}">🗑 刪除</button>
           </div>
           <div class="two-col" style="margin-bottom:8px;">
-            <div><label class="field-label">交付物標題</label><input type="text" value="${d.title}" data-de="title" /></div>
-            <div><label class="field-label">簡短說明</label><input type="text" value="${d.desc}" data-de="desc" /></div>
+            <div><label class="field-label">交付物標題</label><input type="text" value="${esc(d.title)}" data-de="title" /></div>
+            <div><label class="field-label">簡短說明</label><input type="text" value="${esc(d.desc)}" data-de="desc" /></div>
           </div>
-          <div><label class="field-label">AI 強制約束規則</label><textarea data-de="rule" style="min-height:54px;">${d.rule || ''}</textarea></div>
+          <div><label class="field-label">AI 強制約束規則</label><textarea data-de="rule" style="min-height:54px;">${esc(d.rule || '')}</textarea></div>
         </div>
       `).join("");
 
@@ -1524,7 +1628,9 @@
 
       $("schemaDeliverablesEditor").querySelectorAll("[data-deldeliv]").forEach(btn => {
         btn.addEventListener("click", () => {
+          const removedId = schema.deliverables[Number(btn.dataset.deldeliv)]?.id;
           schema.deliverables.splice(Number(btn.dataset.deldeliv), 1);
+          if (removedId) state.deliverables = state.deliverables.filter(id => id !== removedId);
           saveSchema(); renderSchemaEditor(); renderDesigner();
         });
       });
@@ -1546,7 +1652,7 @@
 
     $("btnAddNewDeliverable").addEventListener("click", () => {
       const id = "custom_deliv_" + Date.now();
-      schema.deliverables.push({ id, title: "自訂交付項目", desc: "修改簡短說明", rule: "請產出結構化、可實作的詳細設計內容。" });
+      schema.deliverables.push({ id, beginner: true, title: "自訂交付項目", desc: "修改簡短說明", rule: "請產出結構化、可實作的詳細設計內容。" });
       state.deliverables.push(id);
       saveSchema(); renderSchemaEditor(); renderDesigner(); showToast("＋ 已新增自訂交付物");
     });
@@ -1555,7 +1661,7 @@
     function renderTemplateEditor() {
       $("tplOneshotInput").value = schema.templates.oneshot;
       $("tplSystemInput").value = schema.templates.system;
-      $("templateVarsBar").innerHTML = TEMPLATE_VARS.map(v => `<span class="var-pill" data-var="${v}">${v}</span>`).join("");
+      $("templateVarsBar").innerHTML = TEMPLATE_VARS.map(v => `<span class="var-pill" data-var="${esc(v)}">${esc(v)}</span>`).join("");
       $("templateVarsBar").querySelectorAll(".var-pill").forEach(pill => {
         pill.addEventListener("click", () => {
           const box = lastFocusedTemplateBox || $("tplOneshotInput");
@@ -1587,8 +1693,13 @@
     function buildPrompt() {
       const cat = getActiveCategory() || { name: "自訂遊戲", desc: "" };
       const pal = PALETTES.find(p => p.id === state.paletteId) || PALETTES[0];
-      const selectedDeliv = schema.deliverables.filter(d => state.deliverables.includes(d.id));
       const titleText = state.gameTitle.trim() ? `《${state.gameTitle.trim()}》` : "（請幫我取一個有創意的遊戲名字）";
+
+      // Beginner strictly filters out hidden advanced deliverables!
+      const selectedDeliv = state.tier === "beginner"
+        ? schema.deliverables.filter(d => d.beginner !== false && state.deliverables.includes(d.id))
+        : schema.deliverables.filter(d => state.deliverables.includes(d.id));
+
       const delivList = selectedDeliv.length
         ? selectedDeliv.map((d, i) => `${i + 1}. **${d.title}**：${d.desc}`).join("\n")
         : "1. **直接做出好玩且完整的遊戲體驗**";
@@ -1612,7 +1723,7 @@ ${delivList}
 
 【貼心要求】
 ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，不需要看複雜教學就能馬上玩。"}
-- 若產出網頁遊戲程式碼，請給出單一完整 HTML 檔案（不要外部圖片網址），讓我複製或直接試玩就能動！`;
+- 若產出網頁遊戲程式碼，請給出單一完整 HTML 檔案（不要外部圖片網址），讓我直接試玩就能動！`;
       }
 
       const mdaProfile = [
@@ -1662,7 +1773,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
 
       if (state.outputMode === "json" && state.tier === "advanced") {
         const jsonSpec = {
-          tier: "advanced_architect", agent: "Google_AI_GameForge_v4_1", locale: "zh-TW",
+          tier: "advanced_architect", agent: "Google_AI_GameForge_v4_2", locale: "zh-TW",
           meta: { title: vars.game_title, category: vars.category_name, subgenre: vars.subgenre, audience: vars.audience, session_length: vars.session_length, tech_stack: vars.target_tech },
           presentation: { camera: vars.camera, controls: vars.controls, palette: { name: pal.name, hex_codes: pal.colors, rule: pal.desc }, game_feel: state.juice },
           mda_tuning: state.sliders, core_loop: state.loop,
@@ -1712,32 +1823,70 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     });
 
     // ==========================================
-    // 8. ZIP Download Handlers (App, Project & Generated Game)
+    // 8. Share URL (GitHub Pages Friendly) & ZIP Downloads
     // ==========================================
+    function encodeShareState(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeShareState(hashStr) {
+      const b64 = hashStr.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    $("btnShareUrl").addEventListener("click", async () => {
+      try {
+        const encoded = encodeShareState(state);
+        const shareUrl = `${location.origin}${location.pathname}#s=${encoded}`;
+        window.history.replaceState(null, "", `#s=${encoded}`);
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("🔗 已複製目前遊戲設計的分享網址！");
+      } catch {
+        showToast("⚠ 無法自動複製，請從網址列複製連結");
+      }
+    });
+
+    function loadStateFromHashIfPresent() {
+      const hash = location.hash || "";
+      if (!hash.startsWith("#s=")) return false;
+      try {
+        const parsed = decodeShareState(hash.slice(3));
+        if (parsed && typeof parsed === "object") {
+          Object.assign(state, parsed);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
     function slugifyName(name, fallback) {
       const clean = (name || "").trim().replace(/[\\/:*?"<>|]/g, "_");
       return clean || fallback;
     }
 
-    // 1) Download the Studio App itself as a ZIP package
     $("btnDownloadAppZip").addEventListener("click", () => {
-      const readme = `# Google AI Agent 遊戲設計指令產生器 v4.1\n\n## 包含檔案\n- index.html：完整離線版網頁應用程式（直接用瀏覽器開啟即可使用）\n- studio-config.json：你目前的自訂遊戲類型庫、交付物規則與指令母版設定\n\n## 快速開始\n1. 解壓縮後，雙擊打開 index.html。\n2. 在畫面最上方選擇「初階 / 進階 / 高階」模式。\n3. 設定完成後可直接複製指令至 Gemini / Google AI Studio，或在右下角測試區即時試玩並打包遊戲！\n`;
-      const configJson = JSON.stringify({ version: "4.1", schema, state }, null, 2);
+      const readme = `# Google AI Agent 遊戲設計指令產生器\n\n## 包含檔案\n- index.html：完整離線版網頁應用程式（可雙擊開啟，或直接上傳至 GitHub Pages 部署）\n- studio-config.json：你目前的自訂遊戲類型庫、交付物規則與指令母版設定\n\n## 部署到 GitHub Pages\n1. 建立一個 GitHub Repository，將 index.html 上傳至根目錄。\n2. 到 Repository Settings -> Pages -> Source 選擇 Deploy from a branch (main / root)。\n3. 等待約 1 分鐘即可透過專屬網址公開使用！\n`;
+      const configJson = JSON.stringify({ version: "4.2", schema, state }, null, 2);
 
       ZipBuilder.downloadZip("google-ai-game-design-studio.zip", [
         { name: "index.html", content: CLEAN_INITIAL_HTML },
         { name: "studio-config.json", content: configJson },
         { name: "README.md", content: readme }
       ]);
-      showToast("📦 已打包下載本程式壓縮檔 (google-ai-game-design-studio.zip)！");
+      showToast("📦 已打包下載本程式壓縮檔！");
     });
 
-    // 2) Download Current Game Project Package as a ZIP
     $("btnDownloadProjectZip").addEventListener("click", () => {
       const cat = getActiveCategory() || { name: "自訂遊戲" };
       const slug = slugifyName(state.gameTitle, "game-design-project");
       const promptMd = getActivePromptText();
-      const stateJson = JSON.stringify({ version: "4.1", exportedAt: new Date().toISOString(), state }, null, 2);
+      const stateJson = JSON.stringify({ version: "4.2", exportedAt: new Date().toISOString(), state }, null, 2);
       const summaryMd = `# ${state.gameTitle.trim() || "未命名遊戲企劃"}\n\n- **設計階級**：${state.tier}\n- **遊戲類型**：${cat.name} (${state.subgenre})\n- **核心循環**：${state.loop.action} -> ${state.loop.reward} -> ${state.loop.progress}\n- **技術棧**：${state.targetTech}\n\n## 檔案說明\n- \`prompt.md\`：可直接貼給 Google Gemini / AI Studio 的完整設計指令\n- \`project-state.json\`：專案設定參數檔（可匯回產生器繼續修改）\n${latestExtractedHtml ? "- `playable-game.html`：AI 已產出的可遊玩 HTML5 遊戲本體\n" : ""}`;
 
       const files = [
@@ -1745,10 +1894,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         { name: "prompt.md", content: promptMd },
         { name: "project-state.json", content: stateJson }
       ];
-
-      if (latestExtractedHtml) {
-        files.push({ name: "playable-game.html", content: latestExtractedHtml });
-      }
+      if (latestExtractedHtml) files.push({ name: "playable-game.html", content: latestExtractedHtml });
       if (conversationHistory.length) {
         const logText = conversationHistory.map(m => {
           const roleLabel = m.role === "user" ? "USER" : "GOOGLE AI AGENT";
@@ -1757,16 +1903,14 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         }).join("\n");
         files.push({ name: "ai-conversation.txt", content: logText });
       }
-
       ZipBuilder.downloadZip(`${slug}.zip`, files);
-      showToast(`📦 已打包下載專案 ${slug}.zip（內含 ${files.length} 個檔案）！`);
+      showToast(`📦 已打包下載專案 ${slug}.zip（${files.length} 個檔案）`);
     });
 
-    // 3) Download AI-Generated HTML5 Playable Game as a standalone ZIP
     $("btnDownloadGameZip").addEventListener("click", () => {
       if (!latestExtractedHtml) { showToast("⚠ 尚未偵測到 HTML5 遊戲程式碼"); return; }
       const slug = slugifyName(state.gameTitle, "my-html5-game");
-      const readme = `# ${state.gameTitle.trim() || "HTML5 Game"}\n\n由 Google AI Agent 遊戲設計工作室產出。\n雙擊開啟 \`index.html\` 即可在瀏覽器離線遊玩，或直接上傳本壓縮檔至 itch.io / GitHub Pages 部署。\n`;
+      const readme = `# ${state.gameTitle.trim() || "HTML5 Game"}\n\n雙擊開啟 \`index.html\` 即可在瀏覽器遊玩，或直接上傳本壓縮檔至 GitHub Pages / itch.io。\n`;
       ZipBuilder.downloadZip(`${slug}-playable.zip`, [
         { name: "index.html", content: latestExtractedHtml },
         { name: "prompt.md", content: getActivePromptText() },
@@ -1790,7 +1934,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         winCond: "撐過 5 波彈幕並反殺母艦核心", loseCond: "裝甲歸零（承受 3 次直接命中）",
         themes: ["霓虹復古像素", "賽博龐克 (Cyberpunk)"], mechanics: ["物理碰撞與反彈", "連擊倍率計分", "難度隨時間遞增"], keywords: ["完美彈反", "過熱懲罰"],
         economy: "純積分與高分挑戰制（無商店/貨幣）", deliverables: ["playable_html", "gdd_lite"],
-        targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)", reasoningStyle: "code_first", customNotes: ""
+        targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)", reasoningStyle: "code_first", customNotes: "不能直接攻擊，必須用護盾把敵人子彈反彈回去擊毀敵人！"
       },
       trpg: {
         categoryId: "text_interactive", subgenre: "TRPG 跑團 (D&D奇幻 / 克蘇魯CoC)",
@@ -1814,7 +1958,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         winCond: "度過連續 7 天尖峰營業並達成 5 星評價", loseCond: "店鋪聲望歸零或貓咪集體罷工",
         themes: ["貓咪與日常療癒"], mechanics: ["牌組構築 (Deck-Building)", "費用曲線 (Mana Curve)", "資源轉換經濟"], keywords: ["呼嚕治癒", "厭世罷工", "鍵盤佔據"],
         economy: "雙軌資源制（局內消耗資源 + 局外永久養成貨幣）", deliverables: ["rulebook_cards", "balance_math", "gdd_lite"],
-        targetTech: "實體桌遊印刷格式（Markdown 規則書 + CSV 卡牌表）", reasoningStyle: "math_heavy", customNotes: ""
+        targetTech: "實體桌遊印刷格式（Markdown 規則書 + CSV 卡牌表）", reasoningStyle: "math_heavy", customNotes: "貓咪員工過勞會直接趴在鍵盤上佔據你的手牌上限！"
       },
       metroidvania: {
         categoryId: "complex_gdd", subgenre: "類銀河惡魔城與動作平台 (Metroidvania)",
@@ -1826,7 +1970,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         winCond: "修復鐘樓頂端的世界主發條", loseCond: "生命歸零後回到最近一次校對時間的鐘擺存檔點",
         themes: ["蒸氣龐克維多利亞", "奇幻劍與魔法"], mechanics: ["鎖與鑰匙地圖連通", "Boss 多階段轉換機制", "技能樹與詞綴構築"], keywords: ["位置交換", "時間停滯"],
         economy: "單一核心資源（如金幣/能量，用於升級或回血）", deliverables: ["gdd_full", "engine_script", "balance_math", "level_wave"],
-        targetTech: "Godot Engine 4 (GDScript 與節點架構)", reasoningStyle: "balanced", customNotes: ""
+        targetTech: "Godot Engine 4 (GDScript 與節點架構)", reasoningStyle: "balanced", customNotes: "核心能力是拋出懷錶並與其交換位置。"
       },
       idle: {
         categoryId: "playable_mini", subgenre: "放置與數值成長 (Idle / Clicker / 修仙掛機)",
@@ -1838,7 +1982,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
         winCond: "合成傳說中的「深淵太陽」並達成轉生里程碑", loseCond: "無失敗懲罰，但雜質過多會使產線停擺",
         themes: ["深空科幻探索", "奇幻劍與魔法"], mechanics: ["指數級數值成長", "轉生重置系統 (Prestige)", "資源生產與消耗鏈"], keywords: ["混沌雜質", "賢者轉生"],
         economy: "雙軌資源制（局內消耗資源 + 局外永久養成貨幣）", deliverables: ["playable_html", "balance_math"],
-        targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)", reasoningStyle: "code_first", customNotes: "請加入每秒自動產出 (EPS) 計算與大數字縮寫（1.25K, 3.40M）。"
+        targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)", reasoningStyle: "code_first", customNotes: "加入每秒自動產出 (EPS) 計算與大數字縮寫（1.25K, 3.40M）。"
       }
     };
 
@@ -1848,7 +1992,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       if (!drafts.length) { $("draftList").innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">尚無已儲存的草稿</span>`; return; }
       $("draftList").innerHTML = drafts.map((d, idx) => `
         <span class="chip active" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:#d1fae5;">
-          <span data-loaddraft="${idx}" style="cursor:pointer;">📄 ${d.name}</span>
+          <span data-loaddraft="${idx}" style="cursor:pointer;">📄 ${esc(d.name)}</span>
           <span class="chip-del" data-deldraft="${idx}">×</span>
         </span>
       `).join("");
@@ -1861,21 +2005,22 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       $("draftList").querySelectorAll("[data-deldraft]").forEach(el => {
         el.addEventListener("click", () => {
           const list = loadDrafts(); list.splice(Number(el.dataset.deldraft), 1);
-          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list)); renderDrafts();
+          try { localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list)); } catch {}
+          renderDrafts();
         });
       });
     }
     $("btnSaveDraft").addEventListener("click", () => {
       const name = $("draftNameInput").value.trim() || state.gameTitle.trim() || `企劃 (${new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" })})`;
       const list = loadDrafts(); list.unshift({ name, data: JSON.parse(JSON.stringify(state)) });
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+      try { localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list.slice(0, 15))); } catch {}
       $("draftNameInput").value = ""; renderDrafts(); showToast(`💾 已儲存草稿「${name}」`);
     });
 
     $("btnExportSchema").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ version: "4.1", schema, state }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ version: "4.2", schema, state }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob); const a = document.createElement("a");
-      a.href = url; a.download = `game-agent-studio-v4-config.json`; a.click(); URL.revokeObjectURL(url);
+      a.href = url; a.download = `game-agent-studio-config.json`; a.click(); URL.revokeObjectURL(url);
       showToast("📤 已匯出設定檔 (.json)");
     });
     $("importSchemaFile").addEventListener("change", e => {
@@ -1894,7 +2039,9 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     });
     $("btnFactoryReset").addEventListener("click", () => {
       if (!confirm("確定還原為原廠預設值嗎？")) return;
-      localStorage.removeItem(SCHEMA_STORAGE_KEY); schema = loadSchema();
+      try { localStorage.removeItem(SCHEMA_STORAGE_KEY); } catch {}
+      window.history.replaceState(null, "", location.pathname);
+      schema = loadSchema();
       Object.assign(state, JSON.parse(JSON.stringify(PRESETS.arcade)));
       applyTierUI(); renderSchemaEditor(); renderTemplateEditor(); showToast("↺ 已還原預設");
     });
@@ -1958,7 +2105,12 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     document.querySelectorAll("[data-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
         const p = PRESETS[btn.dataset.preset];
-        if (p) { Object.assign(state, JSON.parse(JSON.stringify(p))); renderDesigner(); showToast("⚡ 已載入範本"); }
+        if (p) {
+          Object.assign(state, JSON.parse(JSON.stringify(p)));
+          // If currently in beginner tier, ensure preset deliverable matches beginner view
+          applyTierUI();
+          showToast("⚡ 已載入範本");
+        }
       });
     });
 
@@ -1975,7 +2127,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       if (cat.defaultTech) state.targetTech = cat.defaultTech;
       if (cat.defaultDeliverables) state.deliverables = [...cat.defaultDeliverables];
       state.gameTitle = "";
-      renderDesigner(); showToast("🎲 已骰出全新靈感！");
+      applyTierUI(); showToast("🎲 已骰出全新靈感！");
     });
 
     $("btnCopy").addEventListener("click", async () => {
@@ -1988,7 +2140,7 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     $("btnDownload").addEventListener("click", () => {
       const blob = new Blob([getActivePromptText()], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob); const a = document.createElement("a");
-      a.href = url; a.download = `${state.gameTitle.trim() || "game-agent-prompt"}.md`; a.click(); URL.revokeObjectURL(url);
+      a.href = url; a.download = `${slugifyName(state.gameTitle, "game-agent-prompt")}.md`; a.click(); URL.revokeObjectURL(url);
       showToast("⬇ 已下載 Markdown 指令");
     });
 
@@ -2008,8 +2160,13 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       $("apiToggleIcon").textContent = collapsed ? "▼ 展開" : "▲ 收合";
     });
 
-    $("modelSelect").addEventListener("change", () => {
-      $("customModelWrap").style.display = $("modelSelect").value === "custom" ? "block" : "none";
+    $("modelSelect").addEventListener("change", e => {
+      state.modelId = e.target.value;
+      $("customModelWrap").style.display = state.modelId === "custom" ? "block" : "none";
+    });
+
+    $("thinkingLevelSelect").addEventListener("change", e => {
+      state.thinkingLevel = e.target.value;
     });
 
     function appendChatMessage(role, text) {
@@ -2017,9 +2174,25 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
       log.classList.add("visible");
       const div = document.createElement("div");
       div.className = `chat-msg ${role}`;
-      div.innerHTML = `<div class="chat-role">${role === "user" ? "👤 你 / 玩家" : "🤖 Google AI Agent"}</div>`;
+
+      const head = document.createElement("div");
+      head.className = "chat-msg-head";
+      head.innerHTML = `<span class="chat-role">${role === "user" ? "👤 你 / 玩家" : "🤖 Google AI Agent"}</span>`;
+
+      if (role === "model") {
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-xs";
+        copyBtn.textContent = "📋 複製回覆";
+        copyBtn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(text); showToast("已複製此段 AI 回覆"); } catch {}
+        });
+        head.appendChild(copyBtn);
+      }
+
       const contentNode = document.createElement("div");
       contentNode.textContent = text;
+      div.appendChild(head);
       div.appendChild(contentNode);
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
@@ -2107,11 +2280,14 @@ ${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，�
     });
     $("btnCloseModal").addEventListener("click", () => { $("gameModal").classList.remove("open"); $("gameIframe").srcdoc = ""; });
 
-    // Init
+    // Init Sequence
+    const loadedFromUrl = loadStateFromHashIfPresent();
     applyTierUI();
     renderSchemaEditor();
     renderTemplateEditor();
     renderDrafts();
+    if (loadedFromUrl) showToast("🔗 已從分享連結載入遊戲企劃設定！");
+  });
   </script>
 </body>
 </html>
