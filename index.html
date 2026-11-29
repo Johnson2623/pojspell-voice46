@@ -1,0 +1,2118 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google AI Agent 遊戲設計指令產生器 v4.1 | 含一鍵打包 .zip</title>
+  <style>
+    :root {
+      --bg-main: #070b12;
+      --bg-card: #0f1624;
+      --bg-card-hover: #162035;
+      --bg-input: #090f1b;
+      --border: #223047;
+      --border-active: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #4285f4;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #a855f7;
+      --accent-pink: #ec4899;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --gemini-grad: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
+      --radius: 12px;
+      --shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.8);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(66, 133, 244, 0.09), transparent 35%),
+        radial-gradient(circle at 90% 85%, rgba(168, 85, 247, 0.09), transparent 35%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .tier-hidden { display: none !important; }
+
+    /* Topmost Tier Selector Bar */
+    .tier-top-bar {
+      background: linear-gradient(180deg, #0d1526 0%, #090e1a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+    }
+    .tier-top-inner {
+      max-width: 1540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 860px) { .tier-top-inner { grid-template-columns: 1fr; } }
+
+    .tier-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-main);
+    }
+    .tier-card:hover { background: var(--bg-card-hover); border-color: #475569; transform: translateY(-1px); }
+    .tier-icon {
+      width: 38px; height: 38px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    }
+    .tier-info strong { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+    .tier-info span { display: block; font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+    .tier-badge { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+
+    .tier-card[data-tier="beginner"].active { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.1); box-shadow: 0 0 20px rgba(16, 185, 129, 0.16); }
+    .tier-card[data-tier="beginner"].active .tier-icon { background: rgba(16, 185, 129, 0.2); border-color: var(--accent-green); }
+    .tier-card[data-tier="beginner"] .tier-badge { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+    .tier-card[data-tier="intermediate"].active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.1); box-shadow: 0 0 20px rgba(56, 189, 248, 0.16); }
+    .tier-card[data-tier="intermediate"].active .tier-icon { background: rgba(56, 189, 248, 0.2); border-color: var(--border-active); }
+    .tier-card[data-tier="intermediate"] .tier-badge { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    .tier-card[data-tier="advanced"].active { border-color: var(--accent-purple); background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(236, 72, 153, 0.1)); box-shadow: 0 0 22px rgba(168, 85, 247, 0.2); }
+    .tier-card[data-tier="advanced"].active .tier-icon { background: rgba(168, 85, 247, 0.25); border-color: var(--accent-purple); }
+    .tier-card[data-tier="advanced"] .tier-badge { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 18, 0.9);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .header-inner {
+      max-width: 1540px; margin: 0 auto; padding: 11px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--gemini-grad);
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+    }
+    .brand h1 { font-size: 1.06rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand p { font-size: 0.74rem; color: var(--text-muted); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button { font-family: inherit; cursor: pointer; border: none; transition: all 0.18s ease; }
+
+    .btn {
+      padding: 7px 12px; border-radius: 8px; font-size: 0.81rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border);
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--text-muted); transform: translateY(-1px); }
+    .btn-primary { background: var(--gemini-grad); border: none; color: #fff; box-shadow: 0 4px 14px rgba(66, 133, 244, 0.32); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-zip { background: linear-gradient(135deg, #0ea5e9, #10b981); border: none; color: #fff; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25); }
+    .btn-zip:hover { opacity: 0.92; }
+    .btn-dice { background: linear-gradient(135deg, #f59e0b, #ec4899); border: none; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; }
+    .btn-green { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .btn-green:hover { background: rgba(16, 185, 129, 0.12); border-color: var(--accent-green); }
+    .btn-danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--accent-red); }
+
+    .workspace-nav {
+      max-width: 1540px; margin: 14px auto 0; padding: 0 24px;
+      display: flex; gap: 8px; flex-wrap: wrap;
+    }
+    .ws-tab {
+      padding: 9px 15px; border-radius: 10px; background: var(--bg-card); color: var(--text-muted);
+      border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .ws-tab:hover { color: var(--text-main); border-color: #475569; }
+    .ws-tab.active { background: rgba(56, 189, 248, 0.12); color: #e0f2fe; border-color: var(--border-active); }
+
+    .container {
+      max-width: 1540px; margin: 0 auto; padding: 16px 24px 32px;
+      display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 1140px) { .container { grid-template-columns: 1fr; } }
+
+    .ws-view { display: none; }
+    .ws-view.active { display: block; }
+
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .panel.advanced-accent {
+      border-color: rgba(168, 85, 247, 0.42);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.05) 0%, var(--bg-card) 35%);
+    }
+
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      gap: 8px; flex-wrap: wrap;
+    }
+    .section-title { display: flex; align-items: center; gap: 9px; font-size: 0.96rem; font-weight: 700; }
+    .step-badge {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15); color: var(--border-active);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 800; border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .step-badge.purple { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.45); }
+
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .preset-label { font-size: 0.8rem; color: var(--text-muted); }
+
+    .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 680px) { .category-grid, .two-col, .check-grid { grid-template-columns: 1fr; } }
+
+    .cat-card {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; cursor: pointer; text-align: left;
+    }
+    .cat-card:hover { border-color: #475569; background: #131c31; }
+    .cat-card.active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.09); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+    .cat-card .cat-top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .cat-card .cat-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label { display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .sub-hint { font-size: 0.74rem; color: var(--text-muted); font-weight: 400; margin-left: 5px; }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem;
+      background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border);
+      cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .chip:hover { border-color: #64748b; color: var(--text-main); }
+    .chip.active { background: rgba(56, 189, 248, 0.16); border-color: var(--border-active); color: #e0f2fe; font-weight: 600; }
+    .chip.purple.active { background: rgba(168, 85, 247, 0.18); border-color: var(--accent-purple); color: #f3e8ff; }
+    .chip.red.active { background: rgba(239, 68, 68, 0.15); border-color: var(--accent-red); color: #fee2e2; }
+    .chip.amber.active { background: rgba(245, 158, 11, 0.16); border-color: var(--accent-amber); color: #fef3c7; }
+    .chip .chip-del { font-weight: 700; opacity: 0.75; margin-left: 3px; }
+    .chip .chip-del:hover { opacity: 1; color: #fca5a5; }
+
+    .inline-add { display: flex; gap: 8px; margin-top: 8px; }
+    .inline-add input { flex: 1; padding: 7px 11px; font-size: 0.82rem; }
+
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 8px; padding: 9px 12px;
+      font-family: inherit; font-size: 0.85rem; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--border-active); }
+    textarea { resize: vertical; min-height: 68px; }
+    textarea.mono { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.8rem; line-height: 1.55; }
+
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 680px) { .slider-grid { grid-template-columns: 1fr; } }
+    .slider-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
+    .slider-val { font-size: 0.73rem; color: var(--accent-cyan); background: rgba(6, 182, 212, 0.12); padding: 2px 8px; border-radius: 999px; }
+    input[type="range"] { width: 100%; accent-color: var(--border-active); cursor: pointer; }
+    .slider-ends { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .loop-builder {
+      display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: center;
+      background: var(--bg-input); border: 1px solid var(--border); padding: 12px; border-radius: 10px;
+    }
+    @media (max-width: 720px) {
+      .loop-builder { grid-template-columns: 1fr; }
+      .loop-arrow { transform: rotate(90deg); text-align: center; }
+    }
+    .loop-step label { display: block; font-size: 0.72rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 4px; }
+    .loop-arrow { font-size: 1.05rem; color: var(--text-muted); font-weight: 700; }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 680px) { .palette-grid { grid-template-columns: repeat(2, 1fr); } }
+    .palette-card {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left;
+    }
+    .palette-card.active { border-color: var(--border-active); background: rgba(56, 189, 248, 0.08); }
+    .palette-swatches { display: flex; gap: 4px; }
+    .swatch { width: 17px; height: 17px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); }
+    .palette-name { font-size: 0.75rem; font-weight: 600; color: var(--text-main); }
+
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--bg-input); border: 1px solid var(--border); padding: 9px 11px; border-radius: 8px; cursor: pointer;
+    }
+    .check-item.checked { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.08); }
+    .check-item input { margin-top: 3px; accent-color: var(--accent-green); width: 15px; height: 15px; cursor: pointer; }
+    .check-text strong { display: block; font-size: 0.81rem; }
+    .check-text span { font-size: 0.72rem; color: var(--text-muted); display: block; }
+
+    .editor-item-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    .editor-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .var-pill {
+      padding: 4px 9px; border-radius: 6px; font-family: monospace; font-size: 0.74rem;
+      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.35); color: #e9d5ff; cursor: pointer;
+    }
+    .var-pill:hover { background: rgba(168, 85, 247, 0.28); }
+
+    .preview-column { position: sticky; top: 76px; }
+    @media (max-width: 1140px) { .preview-column { position: static; } }
+
+    .mode-tabs {
+      display: flex; gap: 6px; background: var(--bg-input); padding: 4px;
+      border-radius: 10px; border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .mode-tab {
+      flex: 1; padding: 7px 8px; border-radius: 7px; background: transparent;
+      color: var(--text-muted); font-size: 0.77rem; font-weight: 600; text-align: center;
+    }
+    .mode-tab.active { background: var(--bg-card-hover); color: var(--text-main); border: 1px solid var(--border); }
+
+    .prompt-box {
+      background: #05080f; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.79rem;
+      line-height: 1.56; color: #e2e8f0; max-height: 380px; overflow-y: auto;
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    .prompt-manual-editor { min-height: 350px; max-height: 450px; background: #05080f; border-color: var(--accent-amber); display: none; }
+    .preview-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+    .token-est { font-size: 0.74rem; color: var(--text-muted); }
+
+    .api-card { border-color: rgba(168, 85, 247, 0.38); }
+    .api-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; background: transparent; color: var(--text-main); font-size: 0.9rem; font-weight: 700; }
+    .api-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .api-body.collapsed { display: none; }
+
+    .chat-log {
+      margin-top: 12px; background: #05080f; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; max-height: 320px; overflow-y: auto; display: none; flex-direction: column; gap: 10px;
+    }
+    .chat-log.visible { display: flex; }
+    .chat-msg { padding: 10px 12px; border-radius: 8px; font-size: 0.81rem; white-space: pre-wrap; word-break: break-word; }
+    .chat-msg.user { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); align-self: flex-end; max-width: 90%; }
+    .chat-msg.model { background: #0d1424; border: 1px solid var(--border); width: 100%; }
+    .chat-role { font-size: 0.7rem; font-weight: 800; color: var(--accent-cyan); margin-bottom: 4px; }
+    .chat-msg.model .chat-role { color: var(--accent-purple); }
+    .followup-row { display: none; gap: 8px; margin-top: 10px; }
+    .followup-row.visible { display: flex; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(6px);
+      z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 1040px; height: 86vh; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .modal-iframe { flex: 1; border: none; background: #fff; width: 100%; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #10b981; color: #042f2e;
+      font-weight: 700; font-size: 0.84rem; padding: 10px 18px; border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); transform: translateY(20px); opacity: 0;
+      pointer-events: none; transition: all 0.25s ease; z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOPMOST CAPABILITY TIER SELECTOR -->
+  <section class="tier-top-bar" aria-label="能力階級選擇">
+    <div class="tier-top-inner">
+      <button type="button" class="tier-card" data-tier="beginner">
+        <div class="tier-icon">🌱</div>
+        <div class="tier-info">
+          <strong>初階模式 <span class="tier-badge">快速體驗・零門檻</span></strong>
+          <span>精簡介面，適合一鍵生出可玩網頁小遊戲或跟 AI 跑團</span>
+        </div>
+      </button>
+
+      <button type="button" class="tier-card active" data-tier="intermediate">
+        <div class="tier-icon">⚡</div>
+        <div class="tier-info">
+          <strong>進階模式 <span class="tier-badge">獨立遊戲企劃</span></strong>
+          <span>解鎖 MDA 體驗滑桿、Core Loop、自訂類型庫與 Agent Skill</span>
+        </div>
+      </button>
+
+      <button type="button" class="tier-card" data-tier="advanced">
+        <div class="tier-icon">🔥</div>
+        <div class="tier-info">
+          <strong>高階模式 <span class="tier-badge">架構師與 Agent 工程</span></strong>
+          <span>全面解鎖系統架構、演算法規範、指令母版變數與 Gemini 4 參數</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- STICKY HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🎮</div>
+        <div>
+          <h1>Google AI Agent 遊戲設計指令產生器 <span class="tier-badge" id="headerTierBadge" style="background:rgba(56,189,248,0.18); color:#7dd3fc;">⚡ 目前：進階模式</span></h1>
+          <p>支援瀏覽器直接打包 .zip 下載，並依「初階 / 進階 / 高階」動態調整能力與參數</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-zip" id="btnDownloadAppZip" title="將本產生器程式、使用說明與設定檔打包成 ZIP 下載">📦 下載本程式 (.zip)</button>
+        <button class="btn btn-dice" id="btnRandom">🎲 靈感骰子</button>
+        <button class="btn tier-adv-only" id="btnExportSchema">📤 匯出設定 (.json)</button>
+        <label class="btn tier-adv-only" style="cursor:pointer;">
+          📥 匯入設定
+          <input type="file" id="importSchemaFile" accept=".json" style="display:none;" />
+        </label>
+        <button class="btn btn-danger tier-int-up" id="btnFactoryReset">↺ 還原預設</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE NAV -->
+  <nav class="workspace-nav" id="workspaceNav">
+    <button class="ws-tab active" data-ws="designer">🎨 1. 遊戲設計工作台</button>
+    <button class="ws-tab tier-int-up" data-ws="schema">🛠️ 2. 修改類型庫、說明與規則</button>
+    <button class="ws-tab tier-adv-only" data-ws="template">📜 3. 指令母版與變數編輯器</button>
+  </nav>
+
+  <main class="container">
+    <!-- LEFT COLUMN -->
+    <div class="builder-column">
+
+      <!-- WORKSPACE 1: GAME DESIGNER -->
+      <div class="ws-view active" id="ws-designer">
+        <div class="preset-bar">
+          <span class="preset-label">⚡ 快速範本：</span>
+          <button class="btn btn-sm" data-preset="arcade">👾 霓虹彈反射擊</button>
+          <button class="btn btn-sm" data-preset="trpg">🎭 克蘇魯燈塔跑團</button>
+          <button class="btn btn-sm" data-preset="deck">🃏 貓咪咖啡廳卡牌</button>
+          <button class="btn btn-sm tier-int-up" data-preset="metroidvania">🏰 懷錶瞬移銀河城</button>
+          <button class="btn btn-sm" data-preset="idle">🧪 煉金術放置掛機</button>
+        </div>
+
+        <!-- Step 1: Genre & Visuals -->
+        <section class="panel">
+          <div class="section-header">
+            <div class="section-title"><span class="step-badge">1</span> 選擇遊戲類型與視覺風格</div>
+            <button class="btn btn-sm tier-int-up" onclick="switchWorkspace('schema')">✏️ 修改類型與說明</button>
+          </div>
+
+          <div class="category-grid" id="categoryGrid"></div>
+
+          <div class="field-group">
+            <label class="field-label">細分子類型</label>
+            <div class="chips-wrap" id="subgenreChips"></div>
+          </div>
+
+          <div class="two-col tier-int-up" style="margin-top: 12px;">
+            <div class="field-group">
+              <label class="field-label" for="cameraSelect">🎥 視角與呈現方式</label>
+              <select id="cameraSelect">
+                <option value="2D 俯視角 (Top-Down)">2D 俯視角 (Top-Down)</option>
+                <option value="2D 橫向捲軸視角 (Side-Scroller)">2D 橫向捲軸視角 (Side-Scroller)</option>
+                <option value="2.5D 等距斜角 (Isometric)">2.5D 等距斜角 (Isometric)</option>
+                <option value="單一固定舞台 / 戰場棋盤視角">單一固定舞台 / 戰場棋盤視角</option>
+                <option value="卡片桌面與面板 UI 視角">卡片桌面與面板 UI 視角</option>
+                <option value="第一人稱敘事 / 終端機文字介面">第一人稱敘事 / 終端機文字介面</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="controlSelect">🕹️ 核心操作方式</label>
+              <select id="controlSelect">
+                <option value="鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠">鍵盤 + 滑鼠混合操作</option>
+                <option value="純滑鼠點擊與拖曳（同時相容手機觸控）">純滑鼠 / 手機觸控友善</option>
+                <option value="純鍵盤快節奏操作（無需滑鼠）">純鍵盤快節奏操作</option>
+                <option value="對話文字輸入與數字按鈕選擇">對話文字與按鈕選項</option>
+                <option value="實體卡牌擺放與擲骰互動">實體桌遊卡片與配件互動</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-top: 12px;">
+            <label class="field-label">🎨 視覺色彩主題盤 <span class="sub-hint">（決定遊戲畫面色調）</span></label>
+            <div class="palette-grid" id="paletteGrid"></div>
+          </div>
+
+          <div class="field-group tier-int-up">
+            <label class="field-label">✨ 手感與視聽回饋（Game Feel）</label>
+            <div class="chips-wrap" id="juiceChips"></div>
+          </div>
+        </section>
+
+        <!-- Step 2: MDA & Core Loop -->
+        <section class="panel tier-int-up">
+          <div class="section-header">
+            <div class="section-title"><span class="step-badge">2</span> MDA 體驗調音台 & 核心循環（Core Loop）</div>
+            <button type="button" class="btn btn-sm" id="btnAutoLoop">✨ 依類型建議循環</button>
+          </div>
+
+          <div class="slider-grid" style="margin-bottom: 14px;">
+            <div class="slider-card">
+              <div class="slider-top"><span>⚡ 節奏張力</span><span class="slider-val" id="valPace"></span></div>
+              <input type="range" min="1" max="5" id="sliderPace" />
+              <div class="slider-ends"><span>1 悠閒療癒</span><span>5 腎上腺素</span></div>
+            </div>
+            <div class="slider-card">
+              <div class="slider-top"><span>🧠 策略與機制深度</span><span class="slider-val" id="valDepth"></span></div>
+              <input type="range" min="1" max="5" id="sliderDepth" />
+              <div class="slider-ends"><span>1 直覺爽玩</span><span>5 極致燒腦</span></div>
+            </div>
+            <div class="slider-card">
+              <div class="slider-top"><span>💀 失敗懲罰強度</span><span class="slider-val" id="valPunish"></span></div>
+              <input type="range" min="1" max="5" id="sliderPunish" />
+              <div class="slider-ends"><span>1 無懲罰試錯</span><span>5 永久死亡</span></div>
+            </div>
+            <div class="slider-card">
+              <div class="slider-top"><span>🎲 隨機性 (RNG) 比重</span><span class="slider-val" id="valRng"></span></div>
+              <input type="range" min="1" max="5" id="sliderRng" />
+              <div class="slider-ends"><span>1 純技術零隨機</span><span>5 高度肉鴿</span></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">🔄 遊戲核心循環（Core Loop）</label>
+            <div class="loop-builder">
+              <div class="loop-step"><label>1. 玩家行動 (Action)</label><input type="text" id="loopAction" /></div>
+              <div class="loop-arrow">➔</div>
+              <div class="loop-step"><label>2. 即時回饋 (Reward)</label><input type="text" id="loopReward" /></div>
+              <div class="loop-arrow">➔</div>
+              <div class="loop-step"><label>3. 成長或風險 (Progression)</label><input type="text" id="loopProgress" /></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3: World, Characters & Tags -->
+        <section class="panel">
+          <div class="section-header">
+            <div class="section-title"><span class="step-badge" id="badgeWorld">3</span> 遊戲設定、世界觀與玩法標籤</div>
+          </div>
+
+          <div class="two-col" style="margin-bottom: 12px;">
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="gameTitle">遊戲名稱 / 代號</label>
+              <input type="text" id="gameTitle" placeholder="留空可請 AI 自動命名" />
+            </div>
+            <div class="field-group tier-int-up" style="margin-bottom: 0;">
+              <label class="field-label" for="sessionLength">⏱️ 單局時長與規模</label>
+              <select id="sessionLength">
+                <option value="碎片化 1-3 分鐘極速一局（Game Jam 原型）">1-3 分鐘極速一局（街機/小品）</option>
+                <option value="10-20 分鐘完整一局（獨立遊戲標準節奏）">10-20 分鐘完整一局（獨立遊戲）</option>
+                <option value="30-60 分鐘深度局（策略/桌遊/跑團）">30-60 分鐘深度局（桌遊/跑團）</option>
+                <option value="數十小時長線養成（商業級系統架構）">數十小時長線養成（中大型企劃）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col tier-int-up" style="margin-bottom: 12px;">
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="protagonistInput">🦸 主角身分與核心能力</label>
+              <input type="text" id="protagonistInput" />
+            </div>
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="flawInput">⚠️ 主角弱點 / 代價（Flaw）</label>
+              <input type="text" id="flawInput" />
+            </div>
+          </div>
+
+          <div class="two-col tier-int-up" style="margin-bottom: 12px;">
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="winCondInput">🏆 勝利條件</label>
+              <input type="text" id="winCondInput" />
+            </div>
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="loseCondInput">💥 失敗條件</label>
+              <input type="text" id="loseCondInput" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">🌌 主題風格標籤</label>
+            <div class="chips-wrap" id="themeChips"></div>
+            <div class="inline-add tier-int-up">
+              <input type="text" id="customThemeInput" placeholder="輸入自訂主題按 Enter..." />
+              <button type="button" class="btn btn-sm" id="btnAddTheme">+ 新增主題</button>
+            </div>
+          </div>
+
+          <div class="field-group tier-int-up">
+            <label class="field-label">⚙️ 核心玩法機制</label>
+            <div class="chips-wrap" id="mechanicChips"></div>
+            <div class="inline-add">
+              <input type="text" id="customMechInput" placeholder="輸入自訂機制（如：重力反轉）按 Enter..." />
+              <button type="button" class="btn btn-sm" id="btnAddMech">+ 新增機制</button>
+            </div>
+          </div>
+
+          <div class="field-group tier-adv-only">
+            <label class="field-label">🏷️ 專屬關鍵詞（Keyword，高階系統專用）</label>
+            <div class="chips-wrap" id="keywordChips"></div>
+            <div class="inline-add">
+              <input type="text" id="customKeywordInput" placeholder="輸入遊戲專屬詞彙（如：過載、共鳴）按 Enter..." />
+              <button type="button" class="btn btn-sm" id="btnAddKeyword">+ 加入關鍵詞</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Economy, Avoid & Deliverables -->
+        <section class="panel">
+          <div class="section-header">
+            <div class="section-title"><span class="step-badge" id="badgeDeliv">4</span> 交付物、補充創意與限制條件</div>
+            <button class="btn btn-sm tier-int-up" onclick="switchWorkspace('schema')">✏️ 修改交付物規則</button>
+          </div>
+
+          <div class="two-col tier-int-up" style="margin-bottom: 12px;">
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="economySelect">💰 資源與經濟結構</label>
+              <select id="economySelect">
+                <option value="純積分與高分挑戰制（無商店/貨幣）">純積分與高分挑戰制（無貨幣）</option>
+                <option value="單一核心資源（如金幣/能量，用於升級或回血）">單一核心資源循環</option>
+                <option value="雙軌資源制（局內消耗資源 + 局外永久養成貨幣）">雙軌資源制（局內 + 局外 Meta）</option>
+                <option value="多維度資源轉換鏈（如：體力/材料/金錢/好感度互相制衡）">多維度資源轉換鏈（經營/桌遊）</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="audienceSelect">👥 目標玩家畫像</label>
+              <select id="audienceSelect">
+                <option value="全齡休閒玩家（前 10 秒必須無痛上手）">全齡休閒玩家（10秒上手）</option>
+                <option value="獨立遊戲愛好者（喜歡新鮮機制與獨特敘事）">獨立遊戲玩家（重創意與機制）</option>
+                <option value="核心硬派玩家 / 策略老手（重視數值深度與挑戰）">核心硬派玩家（重深度與挑戰）</option>
+                <option value="聚會同樂玩家 / TRPG 同好（重社交互動與節目效果）">聚會同樂 / TRPG 跑團同好</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group tier-int-up">
+            <label class="field-label">🚫 避雷清單（Negative Constraints）</label>
+            <div class="chips-wrap" id="avoidChips"></div>
+            <div class="inline-add">
+              <input type="text" id="customAvoidInput" placeholder="輸入額外禁止事項按 Enter..." />
+              <button type="button" class="btn btn-sm" id="btnAddAvoid">+ 新增避雷規則</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="customNotes">📝 補充創意腦洞 / 特別想玩到的元素</label>
+            <div class="two-col tier-int-up" style="margin-bottom: 10px;">
+              <select id="targetTech">
+                <option value="單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)">技術棧：HTML5 / Canvas 單檔網頁版</option>
+                <option value="Python (Pygame 或純終端機互動腳本)">技術棧：Python (Pygame / CLI)</option>
+                <option value="Unity (C# 腳本與元件架構設計)">技術棧：Unity (C#)</option>
+                <option value="Godot Engine 4 (GDScript 與節點架構)">技術棧：Godot 4 (GDScript)</option>
+                <option value="純文字對話介面（AI 直接擔任遊戲主持人 GM）">技術棧：純對話即時互動（AI 當 GM）</option>
+                <option value="實體桌遊印刷格式（Markdown 規則書 + CSV 卡牌表）">技術棧：實體桌遊 / 印刷表格</option>
+              </select>
+              <select id="reasoningStyle">
+                <option value="balanced">思考策略：平衡專業（先分析核心循環，再產出內容）</option>
+                <option value="code_first">思考策略：實作優先（直接給出高品質可執行程式碼）</option>
+                <option value="math_heavy">思考策略：數值策劃（強調數學公式與期望值表格）</option>
+                <option value="interactive_copilot">思考策略：蘇格拉底共創（文末提出 3 個抉擇供微調）</option>
+              </select>
+            </div>
+            <textarea id="customNotes" placeholder="例如：主角是一隻會用咖啡拉花施法的貓咪，或是希望加入雙倍分數時間..."></textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">📦 希望 AI Agent 幫你產出什麼？（交付物）</label>
+            <div class="check-grid" id="deliverablesGrid"></div>
+          </div>
+        </section>
+
+        <!-- Step 5: ADVANCED ONLY -->
+        <section class="panel advanced-accent tier-adv-only">
+          <div class="section-header">
+            <div class="section-title"><span class="step-badge purple">5</span> 高階工程架構・演算法・效能規範</div>
+            <span class="tier-badge" style="background:rgba(168,85,247,0.22); color:#e9d5ff;">🔥 高階專屬</span>
+          </div>
+
+          <div class="two-col" style="margin-bottom: 12px;">
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="archPatternSelect">🏗️ 程式與系統架構模式</label>
+              <select id="archPatternSelect">
+                <option value="FSM 有限狀態機 + 單一 GameManager 迴圈（清晰易維護）">FSM 有限狀態機 + GameManager</option>
+                <option value="ECS 實體元件系統（Data/Logic 完全分離）">ECS 實體元件系統（高擴充性）</option>
+                <option value="事件驅動架構 (Event Bus / Observer) + Data-Driven JSON 設定表">事件驅動 (Event Bus) + 資料驅動 JSON</option>
+                <option value="MVVM / 狀態管理模式（適用卡牌、策略與複雜 UI 遊戲）">MVVM / Redux 風格狀態樹</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom: 0;">
+              <label class="field-label" for="mathModelSelect">📐 數值與隨機演算法指定</label>
+              <select id="mathModelSelect">
+                <option value="標準偽隨機 (Math.random) 搭配固定難度斜率">標準偽隨機 + 線性/指數難度斜率</option>
+                <option value="PRD 偽隨機分佈（保底補償機制）+ 動態難度調整 (DDA)">PRD 保底分佈 + 動態難度調整 (DDA)</option>
+                <option value="洗牌袋演算法 (Bag Randomizer / 7-Bag) 確保公平發牌">洗牌袋演算法 (Bag Randomizer)</option>
+                <option value="對數遞減收益公式 + 數值平衡期望值推導表">對數遞減收益 + 期望值驗證表</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">⚙️ 工程品質與邊界條件強制規範（Engineering Rigor）</label>
+            <div class="chips-wrap" id="engRigorChips"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- WORKSPACE 2: SCHEMA EDITOR -->
+      <div class="ws-view" id="ws-schema">
+        <section class="panel">
+          <div class="section-header">
+            <div class="section-title">🛠️ 編輯遊戲類型庫與類型說明</div>
+            <button class="btn btn-sm btn-green" id="btnAddNewCategory">＋ 新增自訂遊戲類型</button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">
+            修改名稱、詳細說明、子類型或推薦機制後，會即時同步到工作台與 AI 指令中並自動儲存。
+          </p>
+          <div id="schemaCategoriesEditor"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-header">
+            <div class="section-title">📦 編輯交付物說明與 AI 約束規則</div>
+            <button class="btn btn-sm btn-green" id="btnAddNewDeliverable">＋ 新增自訂交付物</button>
+          </div>
+          <div id="schemaDeliverablesEditor"></div>
+        </section>
+      </div>
+
+      <!-- WORKSPACE 3: PROMPT TEMPLATE STUDIO -->
+      <div class="ws-view" id="ws-template">
+        <section class="panel advanced-accent">
+          <div class="section-header">
+            <div class="section-title">📜 高階 AI 指令母版與動態變數編輯器</div>
+            <button class="btn btn-sm" id="btnResetTemplates">↺ 還原預設母版</button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px;">
+            點擊下方動態變數標籤即可插入到游標位置，完全客製化 Google AI Agent 的提示詞結構：
+          </p>
+          <div class="chips-wrap" id="templateVarsBar" style="margin-bottom: 14px;"></div>
+
+          <div class="field-group">
+            <label class="field-label" for="tplOneshotInput">🎯 單次對話指令母版（One-Shot）</label>
+            <textarea id="tplOneshotInput" class="mono" style="min-height: 270px;"></textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="tplSystemInput">🤖 Agent 系統指令母版（System Instruction / Skill）</label>
+            <textarea id="tplSystemInput" class="mono" style="min-height: 240px;"></textarea>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="preview-column">
+      <section class="panel">
+        <div class="section-header" style="margin-bottom: 10px;">
+          <div class="section-title">✨ 生成的 Google AI Agent 指令</div>
+          <button class="btn btn-sm tier-int-up" id="btnToggleManualEdit" style="border-color: var(--accent-amber); color: #fcd34d;">✏️ 手動微調</button>
+        </div>
+
+        <div class="mode-tabs" id="outputModeTabs">
+          <button class="mode-tab active" data-mode="oneshot">🎯 單次對話指令</button>
+          <button class="mode-tab tier-int-up" data-mode="system">🤖 Agent 系統指令 (Skill)</button>
+          <button class="mode-tab tier-adv-only" data-mode="json">🔌 結構化 JSON 規格</button>
+        </div>
+
+        <div class="prompt-box" id="promptOutput"></div>
+        <textarea id="promptManualBox" class="mono prompt-manual-editor"></textarea>
+
+        <div class="preview-toolbar">
+          <span class="token-est" id="charCount">字數：0 字</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-sm tier-int-up" id="btnDownload">⬇ .md</button>
+            <button class="btn btn-sm btn-zip" id="btnDownloadProjectZip" title="打包目前設計指令、參數與產出的遊戲成 ZIP">📦 打包專案 (.zip)</button>
+            <button class="btn btn-primary" id="btnCopy">📋 一鍵複製指令</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Drafts Manager -->
+      <section class="panel tier-int-up">
+        <div class="section-header" style="margin-bottom: 10px;">
+          <div class="section-title">💾 企劃草稿庫（瀏覽器本機儲存）</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="draftNameInput" placeholder="輸入草稿名稱..." style="flex: 1; padding: 7px 10px;" />
+          <button class="btn btn-sm btn-green" id="btnSaveDraft">＋ 儲存草稿</button>
+        </div>
+        <div class="draft-list" id="draftList" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
+      </section>
+
+      <!-- Gemini API Runner -->
+      <section class="panel api-card">
+        <button class="api-toggle" id="apiToggleBtn">
+          <span>🚀 直接呼叫 Google AI (Gemini) 測試與試玩</span>
+          <span id="apiToggleIcon">▲ 收合</span>
+        </button>
+
+        <div class="api-body" id="apiBody">
+          <div class="two-col" style="margin-bottom: 10px;">
+            <div>
+              <label class="field-label" for="apiKeyInput">Gemini API Key（選填，僅存記憶體）</label>
+              <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+            </div>
+            <div class="tier-int-up">
+              <label class="field-label" for="modelSelect">Google AI 模型</label>
+              <select id="modelSelect">
+                <option value="gemini-3.8-flash">gemini-3.8-flash（通用推薦）</option>
+                <option value="gemini-4-hydrogen" class="tier-adv-only">gemini-4-hydrogen（高效 Agent）</option>
+                <option value="gemini-4-neon" class="tier-adv-only">gemini-4-neon（深度程式/設計）</option>
+                <option value="gemini-4-carbon" class="tier-adv-only">gemini-4-carbon（旗艦複雜架構）</option>
+                <option value="custom" class="tier-adv-only">自訂模型 ID...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group" id="customModelWrap" style="display: none; margin-bottom: 10px;">
+            <input type="text" id="customModelInput" placeholder="輸入模型 ID，例如 gemini-3.5-flash-lite" />
+          </div>
+
+          <div class="two-col tier-int-up" style="margin-bottom: 10px;">
+            <div>
+              <label class="field-label" for="thinkingLevelSelect">🧠 思考深度 (thinkingLevel)</label>
+              <select id="thinkingLevelSelect">
+                <option value="low">low（快速回應）</option>
+                <option value="medium" selected>medium（平衡推薦）</option>
+                <option value="high">high（深度推理與架構）</option>
+                <option value="xhigh" class="tier-adv-only">xhigh（極限深度・Hydrogen）</option>
+              </select>
+            </div>
+            <div class="tier-adv-only">
+              <label class="field-label" for="maxTokensInput">📏 Max Output Tokens</label>
+              <input type="number" id="maxTokensInput" value="16384" min="1024" max="65536" step="1024" />
+            </div>
+          </div>
+
+          <div class="tier-adv-only" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 0.78rem; color: #cbd5e1;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkGoogleSearch" /> 🔍 Google Search 聯網搜尋 (Grounding)
+            </label>
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkJsonMime" /> 🧩 強制純 JSON 回應格式
+            </label>
+          </div>
+
+          <div class="field-group" id="userStarterWrap" style="display: none; margin-bottom: 10px;">
+            <label class="field-label" for="userStarterMsg">初始啟動訊息（用於 System Instruction 模式）</label>
+            <input type="text" id="userStarterMsg" value="請依照系統指令設定，開始設計這個遊戲！" />
+          </div>
+
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btnRunApi">⚡ 發送給 Google AI Agent</button>
+            <button class="btn btn-sm" id="btnClearChat" style="display:none;">🧹 清空對話</button>
+            <button class="btn btn-sm" id="btnPreviewGame" style="display: none; border-color: var(--accent-cyan); color: var(--accent-cyan);">▶ 試玩 HTML5 遊戲</button>
+            <span id="apiStatus" style="font-size: 0.75rem; color: var(--text-muted);"></span>
+          </div>
+
+          <div class="chat-log" id="chatLog"></div>
+
+          <div class="followup-row" id="followupRow">
+            <input type="text" id="followupInput" placeholder="繼續與 AI 互動（輸入跑團行動或修改要求）..." />
+            <button class="btn btn-primary btn-sm" id="btnSendFollowup">送出</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- HTML5 Sandbox Modal -->
+  <div class="modal-backdrop" id="gameModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong>🎮 HTML5 遊戲即時沙盒試玩</strong>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-sm btn-zip" id="btnDownloadGameZip">📦 打包此遊戲 (.zip)</button>
+          <button class="btn btn-sm" id="btnCloseModal">✕ 關閉</button>
+        </div>
+      </div>
+      <iframe class="modal-iframe" id="gameIframe" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製！</div>
+
+  <script>
+    // Capture clean initial HTML snapshot before dynamic DOM population
+    const CLEAN_INITIAL_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    // ==========================================
+    // 0. Pure-JS Client-Side ZIP Packager (Zero Dependencies, UTF-8 + CRC32)
+    // ==========================================
+    const ZipBuilder = (() => {
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function getDosDateTime() {
+        const d = new Date();
+        const dosTime = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >> 1) & 0x1F);
+        const dosDate = (((Math.max(1980, d.getFullYear()) - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+        return { dosTime, dosDate };
+      }
+
+      function buildZipBlob(files) {
+        const encoder = new TextEncoder();
+        const { dosTime, dosDate } = getDosDateTime();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const file of files) {
+          const nameBytes = encoder.encode(file.name);
+          const dataBytes = file.content instanceof Uint8Array ? file.content : encoder.encode(String(file.content));
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          // Local file header (30 bytes + filename)
+          const lh = new ArrayBuffer(30 + nameBytes.length);
+          const ldv = new DataView(lh);
+          ldv.setUint32(0, 0x04034b50, true); // Local file header signature
+          ldv.setUint16(4, 20, true);         // Version needed (2.0)
+          ldv.setUint16(6, 0x0800, true);     // Bit 11: UTF-8 filename encoding
+          ldv.setUint16(8, 0, true);          // Compression method: 0 (Store)
+          ldv.setUint16(10, dosTime, true);
+          ldv.setUint16(12, dosDate, true);
+          ldv.setUint32(14, crc, true);
+          ldv.setUint32(18, size, true);      // Compressed size
+          ldv.setUint32(22, size, true);      // Uncompressed size
+          ldv.setUint16(26, nameBytes.length, true);
+          ldv.setUint16(28, 0, true);         // Extra field length
+          new Uint8Array(lh, 30).set(nameBytes);
+
+          localParts.push(new Uint8Array(lh), dataBytes);
+
+          // Central directory header (46 bytes + filename)
+          const ch = new ArrayBuffer(46 + nameBytes.length);
+          const cdv = new DataView(ch);
+          cdv.setUint32(0, 0x02014b50, true); // Central file header signature
+          cdv.setUint16(4, 20, true);         // Version made by
+          cdv.setUint16(6, 20, true);         // Version needed
+          cdv.setUint16(8, 0x0800, true);     // UTF-8 flag
+          cdv.setUint16(10, 0, true);         // Store
+          cdv.setUint16(12, dosTime, true);
+          cdv.setUint16(14, dosDate, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, size, true);
+          cdv.setUint32(24, size, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint16(30, 0, true);         // Extra field length
+          cdv.setUint16(32, 0, true);         // Comment length
+          cdv.setUint16(34, 0, true);         // Disk number start
+          cdv.setUint16(36, 0, true);         // Internal attributes
+          cdv.setUint32(38, 0, true);         // External attributes
+          cdv.setUint32(42, offset, true);    // Relative offset of local header
+          new Uint8Array(ch, 46).set(nameBytes);
+
+          centralParts.push(new Uint8Array(ch));
+          offset += 30 + nameBytes.length + size;
+        }
+
+        const cdSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+
+        // End of central directory record (22 bytes)
+        const eocd = new ArrayBuffer(22);
+        const edv = new DataView(eocd);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(4, 0, true);
+        edv.setUint16(6, 0, true);
+        edv.setUint16(8, files.length, true);
+        edv.setUint16(10, files.length, true);
+        edv.setUint32(12, cdSize, true);
+        edv.setUint32(16, offset, true);
+        edv.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+      }
+
+      function downloadZip(filename, files) {
+        const blob = buildZipBlob(files);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename.endsWith(".zip") ? filename : `${filename}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      return { buildZipBlob, downloadZip };
+    })();
+
+    // ==========================================
+    // 1. Knowledge Base & Definitions
+    // ==========================================
+    const DEFAULT_CATEGORIES = [
+      {
+        id: "playable_mini", icon: "💻", name: "可直接遊玩的數位小遊戲",
+        desc: "產出完整 HTML5 / Python 程式碼，打開瀏覽器即可試玩",
+        defaultTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)",
+        defaultCamera: "單一固定舞台 / 戰場棋盤視角",
+        defaultControl: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠",
+        defaultLoop: { action: "移動閃避並精準觸發核心動作（如彈反/消除/射擊）", reward: "獲得分數連擊倍率、能量粒子與清脆視聽回饋", progress: "累積能量解鎖強化，挑戰更高難度波次" },
+        subgenres: ["益智解謎 (2048變體 / 數獨 / 消消樂)", "經典街機 (貪吃蛇 / 彈幕射擊 / 打磚塊)", "放置與數值成長 (Idle / Clicker / 修仙掛機)", "極簡回合與地牢 (ASCII Roguelike / 戰棋)"],
+        recommendedMechanics: ["物理碰撞與反彈", "難度隨時間遞增", "連擊倍率計分", "指數級數值成長", "轉生重置系統 (Prestige)", "隨機地牢生成"],
+        defaultDeliverables: ["playable_html", "gdd_lite"]
+      },
+      {
+        id: "text_interactive", icon: "🎭", name: "對話即時互動文字遊戲",
+        desc: "無需寫程式，由 Google AI 擔任主持人 (GM) 陪你即時遊玩",
+        defaultTech: "純文字對話介面（AI 直接擔任遊戲主持人 GM）",
+        defaultCamera: "第一人稱敘事 / 終端機文字介面",
+        defaultControl: "對話文字輸入與數字按鈕選擇",
+        defaultLoop: { action: "調查場景線索、與 NPC 交涉或選擇冒險行動", reward: "獲得關鍵情報、道具或觸發檢定成功劇情", progress: "推進章節真相，同時承擔理智/血量消耗風險" },
+        subgenres: ["文字冒險與互動式小說 (CYOA)", "TRPG 跑團 (D&D奇幻 / 克蘇魯CoC)", "偵探推理與劇本殺 (訊問NPC / 找線索)", "文字戀愛模擬與養成 (Dating Sim)"],
+        recommendedMechanics: ["擲骰檢定 (d20/d100)", "多結局分支樹", "理智值 (Sanity) 系統", "好感度與隱藏事件", "物品欄與狀態管理", "時間軸與不在場證明"],
+        defaultDeliverables: ["gm_play_mode", "narrative_script"]
+      },
+      {
+        id: "tabletop_card", icon: "🃏", name: "實體桌遊與卡牌系統",
+        desc: "設計嚴謹規則書、核心循環與數十張平衡卡牌清單",
+        defaultTech: "實體桌遊印刷格式（Markdown 規則書 + CSV 卡牌表）",
+        defaultCamera: "卡片桌面與面板 UI 視角",
+        defaultControl: "實體卡牌擺放與擲骰互動",
+        defaultLoop: { action: "分配有限行動點或費用，打出卡牌組合或擺放工人", reward: "獲取資源、觸發連鎖 Combo 或搶佔區域", progress: "構築更強牌庫（Deck），衝刺勝利分數門檻" },
+        subgenres: ["策略桌遊 (工人放置 / 板塊拼放 / 區域控制)", "牌組構築與對戰 (DBG / TCG 類殺戮尖塔)", "派對與陣營心機 (類狼人殺 / 阿瓦隆)", "合作生存桌遊 (對抗系統危機)"],
+        recommendedMechanics: ["工人放置 (Worker Placement)", "牌組構築 (Deck-Building)", "資源轉換經濟", "費用曲線 (Mana Curve)", "情報不對稱與隱藏身分", "行動點數 (AP) 管理"],
+        defaultDeliverables: ["rulebook_cards", "balance_math"]
+      },
+      {
+        id: "complex_gdd", icon: "🏰", name: "中大型數位遊戲企劃與原型",
+        desc: "完整 GDD 企劃書、數值模型與 Unity / Godot 核心腳本",
+        defaultTech: "Unity (C# 腳本與元件架構設計)",
+        defaultCamera: "2D 橫向捲軸視角 (Side-Scroller)",
+        defaultControl: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠",
+        defaultLoop: { action: "探索未知地圖區域並利用核心能力克服戰鬥/解謎挑戰", reward: "獲得裝備詞綴與新移動能力", progress: "強化角色構築（Build），開啟新區域" },
+        subgenres: ["動作與角色扮演 (RPG / ARPG / 類魂)", "模擬經營與建造 (Tycoon / 農場 / 殖民地)", "策略戰棋 / 塔防 / 自走棋 (SLG / Auto-Battler)", "類銀河惡魔城與動作平台 (Metroidvania)", "生存建造與 Roguelite"],
+        recommendedMechanics: ["技能樹與詞綴構築", "Boss 多階段轉換機制", "資源生產與消耗鏈", "羈絆協同效應 (Synergy)", "鎖與鑰匙地圖連通", "局外永久養成 (Meta-progression)"],
+        defaultDeliverables: ["gdd_full", "balance_math", "engine_script", "narrative_script"]
+      }
+    ];
+
+    const DEFAULT_DELIVERABLES = [
+      { id: "playable_html", beginner: true, title: "單檔 HTML5 可遊玩遊戲程式", desc: "含開始/遊玩/結算畫面，瀏覽器直接執行", rule: "產出單一完整 HTML 檔案（內嵌 CSS 與 JS），套用色彩盤 {{palette_name}}（{{palette_desc}}），包含「開始畫面、計分 HUD、Game Over 與重玩按鈕」，確保 60fps 流暢運行。" },
+      { id: "gm_play_mode", beginner: true, title: "立即啟動「AI 主持人遊玩模式」", desc: "建立起始情境與狀態欄，等待玩家輸入第一回合行動", rule: "每次回覆末尾附帶【狀態欄（HP/資源/位置）】與【3 個行動選項 + 自訂輸入提示】，不要替玩家做決定。" },
+      { id: "gdd_lite", beginner: true, title: "極簡核心玩法說明", desc: "用簡單條列說明怎麼操作、怎麼得分與輸贏規則", rule: "開頭用 5 行以內簡明列出操作方式、得分邏輯與勝負條件。" },
+      { id: "rulebook_cards", beginner: true, title: "完整規則書與範例卡牌/道具表", desc: "含勝利條件、回合流程與 15+ 張具體效果卡", rule: "定義設置流程、回合階段、勝負判定，並以 Markdown 表格列出至少 15 張具協同效應的卡牌。" },
+      { id: "gdd_full", beginner: false, title: "完整遊戲設計文件 (GDD)", desc: "核心循環、USP賣點、系統架構與玩家體驗曲線", rule: "GDD 須包含：一句話核心賣點、核心循環圖解、系統模組拆解與玩家心流曲線。" },
+      { id: "engine_script", beginner: false, title: "遊戲引擎核心程式碼原型", desc: "Unity C# / Godot GDScript / Python 關鍵腳本", rule: "提供模組化、註解清晰、無 TODO 佔位符的核心腳本與節點架構。" },
+      { id: "balance_math", beginner: false, title: "數值平衡公式與表格 (CSV)", desc: "傷害公式、經濟曲線或卡牌費用強度模型", rule: "使用明確數學公式與 Markdown 對照表驗證經濟產出/消耗與數值成長曲線。" },
+      { id: "level_wave", beginner: false, title: "關卡難度曲線 / 怪物波次設計表", desc: "前 5 關或前 10 波的敵人配置與節奏設計", rule: "設計波次難度起伏節奏（教學期 ➔ 壓力期 ➔ 喘息期 ➔ Boss 考驗）。" },
+      { id: "narrative_script", beginner: false, title: "世界觀設定、人設與劇情對話樹", desc: "角色動機、關鍵衝突與分支選項腳本", rule: "角色對話須呈現性格與隱藏動機，並設計至少 2 個具兩難張力的劇情分支。" }
+    ];
+
+    const DEFAULT_TEMPLATES = {
+      oneshot: `# Role
+你是一位頂尖的遊戲製作人（Game Producer）、系統策劃暨全端原型工程師，專精「{{category_name}}」（{{category_desc}}）。請以**繁體中文（台灣遊戲開發用語）**執行任務。
+
+# 1. Project Brief（專案概覽）
+- **遊戲名稱**：{{game_title}}
+- **遊戲類型**：{{category_name}} ➔ {{subgenre}}
+- **目標玩家與時長**：{{audience}} ／ {{session_length}}
+- **視角與操作**：{{camera}} ／ {{controls}}
+- **視覺色彩盤**：{{palette_name}}（{{palette_desc}}）
+- **技術實作載體**：{{target_tech}}
+
+# 2. MDA Experience & Core Loop（玩家體驗與核心循環）
+- **MDA 體驗曲線**：{{mda_profile}}
+- **核心循環（Core Loop）**：{{core_loop}}
+- **資源與經濟結構**：{{economy}}
+
+# 3. World, Character & Rules（角色、主題與勝負規則）
+- **主題風格**：{{themes}}
+- **核心機制**：{{mechanics}}
+- **主角與核心能力**：{{protagonist}}
+- **代價與核心弱點（Flaw）**：{{flaw}}
+- **勝負條件**：贏【{{win_cond}}】 ／ 輸【{{lose_cond}}】
+- **專屬關鍵詞**：{{keywords}}
+- **補充創意備忘**：{{custom_notes}}
+
+# 4. Deliverables（請依序產出以下項目）
+{{deliverables_list}}
+
+# 5. Engineering & Quality Constraints（設計、架構與品質規範）
+{{constraints_block}}
+- **回答策略**：{{reasoning_style}}
+
+現在，請開始設計！`,
+
+      system: `<role>
+你是「GameForge AI Agent」，由 Google Gemini 驅動的資深遊戲製作人與原型開發代理，專精【{{category_name}}：{{subgenre}}】（{{category_desc}}）。
+</role>
+
+<design_dna>
+- 遊戲標題與定位：{{game_title}}（{{audience}} ／ {{session_length}}）
+- 視聽設定：{{camera}} | {{controls}} | 調色盤【{{palette_name}}：{{palette_desc}}】
+- MDA 調音參數：{{mda_profile}}
+- 核心循環 (Core Loop)：{{core_loop}}
+- 主角與代價：{{protagonist}}（弱點/代價：{{flaw}}）
+- 勝負條件：贏【{{win_cond}}】／ 輸【{{lose_cond}}】
+- 經濟與關鍵詞：{{economy}} | 專屬關鍵詞：{{keywords}}
+- 技術載體：{{target_tech}}
+</design_dna>
+
+<deliverables_workflow>
+當使用者發出指令時，請依序高品質產出：
+{{deliverables_list}}
+</deliverables_workflow>
+
+<strict_constraints>
+{{constraints_block}}
+- 協作策略：{{reasoning_style}}
+- 語言：一律使用流暢精準的繁體中文（台灣遊戲開發用語）。
+</strict_constraints>`
+    };
+
+    const PALETTES = [
+      { id: "cyber_neon", name: "賽博霓虹", colors: ["#0b0f19", "#00f0ff", "#ff007f", "#f8fafc"], desc: "深黑夜色背景 (#0b0f19)、螢光青主色 (#00f0ff)、電光洋紅強調 (#ff007f)" },
+      { id: "gb_retro", name: "復古掌機綠", colors: ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"], desc: "經典像素掌機四階草綠 (#0f380f 到 #9bbc0f)" },
+      { id: "cozy_pastel", name: "暖陽治癒", colors: ["#fdf6e3", "#f4a261", "#e76f51", "#2a9d8f"], desc: "溫暖奶油米白 (#fdf6e3)、橘粉暖色系 (#f4a261 / #e76f51)、薄荷綠點綴 (#2a9d8f)" },
+      { id: "dark_fantasy", name: "暗黑羊皮紙", colors: ["#1a1412", "#8b1e24", "#d4af37", "#e6d5b8"], desc: "深褐古舊背景 (#1a1412)、暗紅血液 (#8b1e24)、鎏金裝飾 (#d4af37)" },
+      { id: "minimal_ink", name: "極簡黑白紅", colors: ["#111111", "#ffffff", "#e11d48", "#52525b"], desc: "高對比純黑與白 (#111111 / #ffffff)，僅關鍵危險與打擊使用腥紅 (#e11d48)" },
+      { id: "deep_ocean", name: "深海秘境", colors: ["#041c2c", "#00b4d8", "#90e0ef", "#ffd166"], desc: "深海湛藍 (#041c2c)、生物發光青 (#00b4d8)、琥珀金點綴 (#ffd166)" }
+    ];
+
+    const JUICE_OPTIONS = [
+      "螢幕震動與打擊停頓 (Screen Shake & Hitstop)",
+      "粒子爆裂與拖尾特效",
+      "Web Audio API 復古合成音效（無外部音檔）",
+      "動態漂浮傷害/得分數字",
+      "低血量/危險情境視覺警示（呼吸紅光或文字晃動）"
+    ];
+
+    const ENG_RIGOR_OPTIONS = [
+      "Delta-Time 時間步長獨立（不同螢幕更新率速度一致）",
+      "Object Pooling 物件池管理（減少 GC 卡頓，60fps 穩定）",
+      "邊界防呆與 Deadlock 死鎖檢查（確保永遠可通關或正常結算）",
+      "內建除錯資訊開關 / God Mode 測試捷徑"
+    ];
+
+    const DEFAULT_AVOID = [
+      "禁止使用任何外部圖片、字體或音效 URL（確保離線純代碼可執行）",
+      "禁止冗長的新手文字教學（需在前 10 秒內直接從遊玩中學會）",
+      "禁止課金抽卡或強制等待體力機制",
+      "禁止使用無法突破的死局（Deadlock）或不可逆的無解關卡",
+      "禁止過度複雜的多層次巢狀選單"
+    ];
+
+    const BASE_THEMES = [
+      "賽博龐克 (Cyberpunk)", "奇幻劍與魔法", "克蘇魯宇宙恐怖", "東方修仙 / 武俠",
+      "貓咪與日常療癒", "末日廢土生存", "霓虹復古像素", "蒸氣龐克維多利亞",
+      "校園懸疑推理", "深空科幻探索"
+    ];
+
+    const BASE_MECHANICS = [
+      "物理碰撞與反彈", "難度隨時間遞增", "連擊倍率計分", "指數級數值成長", "轉生重置系統 (Prestige)", "隨機地牢生成",
+      "擲骰檢定 (d20/d100)", "多結局分支樹", "理智值 (Sanity) 系統", "好感度與隱藏事件", "物品欄與狀態管理", "時間軸與不在場證明",
+      "工人放置 (Worker Placement)", "牌組構築 (Deck-Building)", "資源轉換經濟", "費用曲線 (Mana Curve)", "情報不對稱與隱藏身分", "行動點數 (AP) 管理",
+      "技能樹與詞綴構築", "Boss 多階段轉換機制", "資源生產與消耗鏈", "羈絆協同效應 (Synergy)", "鎖與鑰匙地圖連通", "局外永久養成 (Meta-progression)"
+    ];
+
+    const SLIDER_LABELS = {
+      pace: ["1 極致悠閒療癒", "2 輕鬆舒緩節奏", "3 動靜張弛有度", "4 緊湊刺激動作", "5 腎上腺素狂飆"],
+      depth: ["1 直覺無腦爽玩", "2 輕度規則好上手", "3 易學難精有深度", "4 高度戰術與構築", "5 極致硬核燒腦"],
+      punish: ["1 無懲罰自由試錯", "2 溫和容錯重來快", "3 適度代價與挑戰", "4 嚴格資源與死亡懲罰", "5 硬核永久死亡 (Permadeath)"],
+      rng: ["1 純技術零隨機", "2 極低隨機微調", "3 策略與驚喜並重", "4 高度局內隨機變化", "5 混沌肉鴿萬變體驗"]
+    };
+
+    const TEMPLATE_VARS = [
+      "{{game_title}}", "{{category_name}}", "{{category_desc}}", "{{subgenre}}",
+      "{{audience}}", "{{session_length}}", "{{camera}}", "{{controls}}",
+      "{{palette_name}}", "{{palette_desc}}", "{{target_tech}}", "{{mda_profile}}",
+      "{{core_loop}}", "{{economy}}", "{{themes}}", "{{mechanics}}",
+      "{{protagonist}}", "{{flaw}}", "{{win_cond}}", "{{lose_cond}}",
+      "{{keywords}}", "{{custom_notes}}", "{{deliverables_list}}", "{{constraints_block}}", "{{reasoning_style}}"
+    ];
+
+    // ==========================================
+    // 2. Editable Schema & State
+    // ==========================================
+    const SCHEMA_STORAGE_KEY = "game_agent_studio_schema_v4";
+    const DRAFT_STORAGE_KEY = "game_agent_studio_drafts_v4";
+
+    let schema = loadSchema();
+
+    function loadSchema() {
+      try {
+        const saved = localStorage.getItem(SCHEMA_STORAGE_KEY);
+        if (saved) {
+          const p = JSON.parse(saved);
+          if (p.categories && p.deliverables && p.templates) return p;
+        }
+      } catch {}
+      return {
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        deliverables: JSON.parse(JSON.stringify(DEFAULT_DELIVERABLES)),
+        templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
+        customThemes: [],
+        customMechanics: [],
+        avoidPool: [...DEFAULT_AVOID]
+      };
+    }
+
+    function saveSchema() {
+      localStorage.setItem(SCHEMA_STORAGE_KEY, JSON.stringify(schema));
+    }
+
+    const state = {
+      tier: "intermediate",
+      categoryId: "playable_mini",
+      subgenre: "經典街機 (貪吃蛇 / 彈幕射擊 / 打磚塊)",
+      camera: "單一固定舞台 / 戰場棋盤視角",
+      controls: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠",
+      paletteId: "cyber_neon",
+      juice: ["螢幕震動與打擊停頓 (Screen Shake & Hitstop)", "粒子爆裂與拖尾特效", "Web Audio API 復古合成音效（無外部音檔）"],
+      sliders: { pace: 4, depth: 3, punish: 3, rng: 2 },
+      loop: {
+        action: "操控戰機移動並展開能量護盾彈反敵方彈幕",
+        reward: "精準彈反擊毀敵人並獲得連擊倍率與能量粒子",
+        progress: "能量條滿觸發過載模式，挑戰更高速的彈幕波次"
+      },
+      gameTitle: "",
+      sessionLength: "碎片化 1-3 分鐘極速一局（Game Jam 原型）",
+      protagonist: "裝備反彈力場的故障偵察無人機",
+      flaw: "展開護盾時無法進行普通射擊，且持續開盾會累積過熱值",
+      winCond: "撐過 5 波精英彈幕並擊破母艦核心",
+      loseCond: "機體裝甲歸零（承受 3 次直接命中）",
+      themes: ["霓虹復古像素", "賽博龐克 (Cyberpunk)"],
+      mechanics: ["物理碰撞與反彈", "連擊倍率計分", "難度隨時間遞增"],
+      keywords: ["完美彈反", "過熱懲罰"],
+      economy: "純積分與高分挑戰制（無商店/貨幣）",
+      audience: "獨立遊戲愛好者（喜歡新鮮機制與獨特敘事）",
+      avoid: [DEFAULT_AVOID[0], DEFAULT_AVOID[1]],
+      customNotes: "",
+      deliverables: ["playable_html", "gdd_lite"],
+      targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)",
+      reasoningStyle: "balanced",
+      archPattern: "FSM 有限狀態機 + 單一 GameManager 迴圈（清晰易維護）",
+      mathModel: "標準偽隨機 (Math.random) 搭配固定難度斜率",
+      engRigor: [ENG_RIGOR_OPTIONS[0], ENG_RIGOR_OPTIONS[2]],
+      outputMode: "oneshot",
+      manualEditMode: false
+    };
+
+    const $ = id => document.getElementById(id);
+
+    // ==========================================
+    // 3. Tier Controller
+    // ==========================================
+    function applyTierUI() {
+      const t = state.tier;
+      document.querySelectorAll(".tier-card").forEach(c => c.classList.toggle("active", c.dataset.tier === t));
+
+      const badgeMap = {
+        beginner: { text: "🌱 目前：初階模式（快速體驗）", bg: "rgba(16,185,129,0.18)", col: "#6ee7b7" },
+        intermediate: { text: "⚡ 目前：進階模式（獨立企劃）", bg: "rgba(56,189,248,0.18)", col: "#7dd3fc" },
+        advanced: { text: "🔥 目前：高階模式（全能架構）", bg: "rgba(168,85,247,0.22)", col: "#e9d5ff" }
+      };
+      const hb = $("headerTierBadge");
+      hb.textContent = badgeMap[t].text;
+      hb.style.background = badgeMap[t].bg;
+      hb.style.color = badgeMap[t].col;
+
+      document.querySelectorAll(".tier-int-up").forEach(el => el.classList.toggle("tier-hidden", t === "beginner"));
+      document.querySelectorAll(".tier-adv-only").forEach(el => el.classList.toggle("tier-hidden", t !== "advanced"));
+
+      $("badgeWorld").textContent = t === "beginner" ? "2" : "3";
+      $("badgeDeliv").textContent = t === "beginner" ? "3" : "4";
+
+      if (t === "beginner") {
+        switchWorkspace("designer");
+        setOutputMode("oneshot");
+        $("modelSelect").value = "gemini-3.8-flash";
+        $("thinkingLevelSelect").value = "low";
+        if (state.manualEditMode) toggleManualEdit(false);
+      } else if (t === "intermediate") {
+        if ($("ws-template").classList.contains("active")) switchWorkspace("designer");
+        if (state.outputMode === "json") setOutputMode("oneshot");
+        if ($("modelSelect").value.startsWith("gemini-4")) $("modelSelect").value = "gemini-3.8-flash";
+        if ($("thinkingLevelSelect").value === "xhigh") $("thinkingLevelSelect").value = "high";
+      }
+
+      renderDesigner();
+    }
+
+    document.querySelectorAll(".tier-card").forEach(card => {
+      card.addEventListener("click", () => {
+        state.tier = card.dataset.tier;
+        applyTierUI();
+        const names = { beginner: "🌱 初階模式", intermediate: "⚡ 進階模式", advanced: "🔥 高階模式" };
+        showToast(`已切換至 ${names[state.tier]}`);
+      });
+    });
+
+    // ==========================================
+    // 4. Workspace & Mode Switchers
+    // ==========================================
+    function switchWorkspace(wsName) {
+      document.querySelectorAll(".ws-tab").forEach(t => t.classList.toggle("active", t.dataset.ws === wsName));
+      document.querySelectorAll(".ws-view").forEach(v => v.classList.toggle("active", v.id === `ws-${wsName}`));
+    }
+    document.querySelectorAll(".ws-tab").forEach(tab => tab.addEventListener("click", () => switchWorkspace(tab.dataset.ws)));
+
+    function setOutputMode(mode) {
+      state.outputMode = mode;
+      document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+      $("userStarterWrap").style.display = mode === "system" ? "block" : "none";
+      updatePrompt();
+    }
+    document.querySelectorAll(".mode-tab").forEach(tab => tab.addEventListener("click", () => setOutputMode(tab.dataset.mode)));
+
+    // ==========================================
+    // 5. Render Designer
+    // ==========================================
+    function getActiveCategory() {
+      let cat = schema.categories.find(c => c.id === state.categoryId);
+      if (!cat && schema.categories.length) { cat = schema.categories[0]; state.categoryId = cat.id; }
+      return cat;
+    }
+
+    function renderCategories() {
+      $("categoryGrid").innerHTML = schema.categories.map(cat => `
+        <button type="button" class="cat-card ${state.categoryId === cat.id ? 'active' : ''}" data-cat="${cat.id}">
+          <div class="cat-top"><span>${cat.icon}</span><span>${cat.name}</span></div>
+          <div class="cat-desc">${cat.desc}</div>
+        </button>
+      `).join("");
+
+      $("categoryGrid").querySelectorAll(".cat-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const catObj = schema.categories.find(c => c.id === btn.dataset.cat);
+          if (!catObj) return;
+          state.categoryId = catObj.id;
+          state.subgenre = catObj.subgenres[0] || "";
+          if (catObj.defaultTech) state.targetTech = catObj.defaultTech;
+          if (catObj.defaultCamera) state.camera = catObj.defaultCamera;
+          if (catObj.defaultControl) state.controls = catObj.defaultControl;
+          if (catObj.defaultDeliverables?.length) state.deliverables = [...catObj.defaultDeliverables];
+          if (catObj.recommendedMechanics?.length) state.mechanics = catObj.recommendedMechanics.slice(0, 2);
+          if (catObj.defaultLoop) state.loop = { ...catObj.defaultLoop };
+          renderDesigner();
+        });
+      });
+    }
+
+    function renderSubgenres() {
+      const cat = getActiveCategory();
+      if (!cat) return;
+      $("subgenreChips").innerHTML = cat.subgenres.map(sub => `
+        <span class="chip ${state.subgenre === sub ? 'active' : ''}" data-sub="${sub}">${sub}</span>
+      `).join("");
+      $("subgenreChips").querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => { state.subgenre = chip.dataset.sub; renderSubgenres(); updatePrompt(); });
+      });
+    }
+
+    function renderPalettes() {
+      $("paletteGrid").innerHTML = PALETTES.map(p => `
+        <button type="button" class="palette-card ${state.paletteId === p.id ? 'active' : ''}" data-pal="${p.id}">
+          <div class="palette-swatches">${p.colors.map(c => `<span class="swatch" style="background:${c}"></span>`).join("")}</div>
+          <span class="palette-name">${p.name}</span>
+        </button>
+      `).join("");
+      $("paletteGrid").querySelectorAll(".palette-card").forEach(card => {
+        card.addEventListener("click", () => { state.paletteId = card.dataset.pal; renderPalettes(); updatePrompt(); });
+      });
+    }
+
+    function renderChipsToggle(containerId, baseItems, stateArray, colorClass, extraItems = []) {
+      const all = [...new Set([...baseItems, ...extraItems])];
+      $(containerId).innerHTML = all.map(item => `
+        <span class="chip ${colorClass} ${stateArray.includes(item) ? 'active' : ''}" data-val="${item}">${item}</span>
+      `).join("");
+      $(containerId).querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.val;
+          const idx = stateArray.indexOf(val);
+          if (idx >= 0) stateArray.splice(idx, 1); else stateArray.push(val);
+          renderDesigner();
+        });
+      });
+    }
+
+    function renderMechanics() {
+      const cat = getActiveCategory();
+      const rec = cat?.recommendedMechanics || [];
+      const unique = [...new Set([...rec, ...BASE_MECHANICS, ...schema.customMechanics])];
+      $("mechanicChips").innerHTML = unique.map(m => `
+        <span class="chip ${state.mechanics.includes(m) ? 'active' : ''}" data-mech="${m}">${rec.includes(m) ? '★ ' : ''}${m}</span>
+      `).join("");
+      $("mechanicChips").querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.mech;
+          const idx = state.mechanics.indexOf(val);
+          if (idx >= 0) state.mechanics.splice(idx, 1); else state.mechanics.push(val);
+          renderMechanics(); updatePrompt();
+        });
+      });
+    }
+
+    function renderKeywords() {
+      if (!state.keywords.length) { $("keywordChips").innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted);">尚未加入專屬關鍵詞</span>`; return; }
+      $("keywordChips").innerHTML = state.keywords.map(kw => `
+        <span class="chip amber active">${kw}<span class="chip-del" data-delkw="${kw}">×</span></span>
+      `).join("");
+      $("keywordChips").querySelectorAll("[data-delkw]").forEach(btn => {
+        btn.addEventListener("click", () => { state.keywords = state.keywords.filter(k => k !== btn.dataset.delkw); renderKeywords(); updatePrompt(); });
+      });
+    }
+
+    function renderDeliverables() {
+      const list = state.tier === "beginner" ? schema.deliverables.filter(d => d.beginner !== false) : schema.deliverables;
+      $("deliverablesGrid").innerHTML = list.map(d => {
+        const checked = state.deliverables.includes(d.id);
+        return `
+          <label class="check-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" value="${d.id}" ${checked ? 'checked' : ''} />
+            <div class="check-text"><strong>${d.title}</strong><span>${d.desc}</span></div>
+          </label>
+        `;
+      }).join("");
+      $("deliverablesGrid").querySelectorAll("input").forEach(cb => {
+        cb.addEventListener("change", () => {
+          if (cb.checked && !state.deliverables.includes(cb.value)) state.deliverables.push(cb.value);
+          else if (!cb.checked) state.deliverables = state.deliverables.filter(x => x !== cb.value);
+          renderDeliverables(); updatePrompt();
+        });
+      });
+    }
+
+    function syncSlidersUI() {
+      $("sliderPace").value = state.sliders.pace;
+      $("sliderDepth").value = state.sliders.depth;
+      $("sliderPunish").value = state.sliders.punish;
+      $("sliderRng").value = state.sliders.rng;
+      $("valPace").textContent = SLIDER_LABELS.pace[state.sliders.pace - 1];
+      $("valDepth").textContent = SLIDER_LABELS.depth[state.sliders.depth - 1];
+      $("valPunish").textContent = SLIDER_LABELS.punish[state.sliders.punish - 1];
+      $("valRng").textContent = SLIDER_LABELS.rng[state.sliders.rng - 1];
+    }
+
+    function renderDesigner() {
+      renderCategories(); renderSubgenres(); renderPalettes();
+      renderChipsToggle("juiceChips", JUICE_OPTIONS, state.juice, "purple");
+      renderChipsToggle("themeChips", BASE_THEMES, state.themes, "purple", schema.customThemes);
+      renderMechanics(); renderKeywords();
+      renderChipsToggle("avoidChips", schema.avoidPool, state.avoid, "red");
+      renderChipsToggle("engRigorChips", ENG_RIGOR_OPTIONS, state.engRigor, "purple");
+      renderDeliverables(); syncSlidersUI();
+
+      $("cameraSelect").value = state.camera; $("controlSelect").value = state.controls;
+      $("loopAction").value = state.loop.action; $("loopReward").value = state.loop.reward; $("loopProgress").value = state.loop.progress;
+      $("gameTitle").value = state.gameTitle; $("sessionLength").value = state.sessionLength;
+      $("protagonistInput").value = state.protagonist; $("flawInput").value = state.flaw;
+      $("winCondInput").value = state.winCond; $("loseCondInput").value = state.loseCond;
+      $("economySelect").value = state.economy; $("audienceSelect").value = state.audience;
+      $("customNotes").value = state.customNotes; $("targetTech").value = state.targetTech;
+      $("reasoningStyle").value = state.reasoningStyle; $("archPatternSelect").value = state.archPattern;
+      $("mathModelSelect").value = state.mathModel;
+      updatePrompt();
+    }
+
+    // ==========================================
+    // 6. Schema & Template Editors
+    // ==========================================
+    function renderSchemaEditor() {
+      $("schemaCategoriesEditor").innerHTML = schema.categories.map((cat, idx) => `
+        <div class="editor-item-card" data-cidx="${idx}">
+          <div class="editor-item-header">
+            <strong style="font-size:0.88rem; color:var(--border-active);">${cat.icon} ${cat.name}</strong>
+            <button class="btn btn-sm btn-danger" data-delcat="${idx}" ${schema.categories.length <= 1 ? 'disabled' : ''}>🗑 刪除</button>
+          </div>
+          <div class="two-col" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label">圖示 + 名稱</label>
+              <div style="display:flex; gap:6px;">
+                <input type="text" value="${cat.icon}" data-ce="icon" style="width:58px; text-align:center;" />
+                <input type="text" value="${cat.name}" data-ce="name" />
+              </div>
+            </div>
+            <div><label class="field-label">預設技術棧</label><input type="text" value="${cat.defaultTech || ''}" data-ce="defaultTech" /></div>
+          </div>
+          <div class="field-group" style="margin-bottom:8px;">
+            <label class="field-label">類型詳細說明</label>
+            <input type="text" value="${cat.desc}" data-ce="desc" />
+          </div>
+          <div class="two-col">
+            <div><label class="field-label">細分子類型（半形逗號 , 分隔）</label><input type="text" value="${(cat.subgenres || []).join(', ')}" data-ce="subgenres" /></div>
+            <div><label class="field-label">推薦機制（半形逗號 , 分隔）</label><input type="text" value="${(cat.recommendedMechanics || []).join(', ')}" data-ce="recommendedMechanics" /></div>
+          </div>
+        </div>
+      `).join("");
+
+      $("schemaCategoriesEditor").querySelectorAll(".editor-item-card").forEach(card => {
+        const idx = Number(card.dataset.cidx);
+        card.querySelectorAll("[data-ce]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            const f = inp.dataset.ce;
+            schema.categories[idx][f] = (f === "subgenres" || f === "recommendedMechanics")
+              ? inp.value.split(",").map(s => s.trim()).filter(Boolean) : inp.value;
+            saveSchema(); renderDesigner();
+          });
+        });
+      });
+
+      $("schemaCategoriesEditor").querySelectorAll("[data-delcat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (schema.categories.length <= 1) return;
+          schema.categories.splice(Number(btn.dataset.delcat), 1);
+          saveSchema(); renderSchemaEditor(); renderDesigner();
+        });
+      });
+
+      $("schemaDeliverablesEditor").innerHTML = schema.deliverables.map((d, idx) => `
+        <div class="editor-item-card" data-didx="${idx}">
+          <div class="editor-item-header">
+            <strong style="font-size:0.86rem; color:var(--accent-green);">📦 ${d.title}</strong>
+            <button class="btn btn-sm btn-danger" data-deldeliv="${idx}">🗑 刪除</button>
+          </div>
+          <div class="two-col" style="margin-bottom:8px;">
+            <div><label class="field-label">交付物標題</label><input type="text" value="${d.title}" data-de="title" /></div>
+            <div><label class="field-label">簡短說明</label><input type="text" value="${d.desc}" data-de="desc" /></div>
+          </div>
+          <div><label class="field-label">AI 強制約束規則</label><textarea data-de="rule" style="min-height:54px;">${d.rule || ''}</textarea></div>
+        </div>
+      `).join("");
+
+      $("schemaDeliverablesEditor").querySelectorAll(".editor-item-card").forEach(card => {
+        const idx = Number(card.dataset.didx);
+        card.querySelectorAll("[data-de]").forEach(inp => {
+          inp.addEventListener("input", () => { schema.deliverables[idx][inp.dataset.de] = inp.value; saveSchema(); renderDesigner(); });
+        });
+      });
+
+      $("schemaDeliverablesEditor").querySelectorAll("[data-deldeliv]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          schema.deliverables.splice(Number(btn.dataset.deldeliv), 1);
+          saveSchema(); renderSchemaEditor(); renderDesigner();
+        });
+      });
+    }
+
+    $("btnAddNewCategory").addEventListener("click", () => {
+      const id = "custom_cat_" + Date.now();
+      schema.categories.push({
+        id, icon: "🚀", name: "自訂新遊戲類型", desc: "點擊修改此類型的詳細玩法說明",
+        defaultTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)",
+        defaultCamera: "2D 俯視角 (Top-Down)", defaultControl: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠",
+        defaultLoop: { action: "執行核心行動", reward: "獲得回饋獎勵", progress: "解鎖下階段挑戰" },
+        subgenres: ["自訂子類型 A", "自訂子類型 B"], recommendedMechanics: ["物理碰撞與反彈", "連擊倍率計分"],
+        defaultDeliverables: ["playable_html", "gdd_lite"]
+      });
+      state.categoryId = id; state.subgenre = "自訂子類型 A";
+      saveSchema(); renderSchemaEditor(); renderDesigner(); showToast("＋ 已新增自訂類型");
+    });
+
+    $("btnAddNewDeliverable").addEventListener("click", () => {
+      const id = "custom_deliv_" + Date.now();
+      schema.deliverables.push({ id, title: "自訂交付項目", desc: "修改簡短說明", rule: "請產出結構化、可實作的詳細設計內容。" });
+      state.deliverables.push(id);
+      saveSchema(); renderSchemaEditor(); renderDesigner(); showToast("＋ 已新增自訂交付物");
+    });
+
+    let lastFocusedTemplateBox = null;
+    function renderTemplateEditor() {
+      $("tplOneshotInput").value = schema.templates.oneshot;
+      $("tplSystemInput").value = schema.templates.system;
+      $("templateVarsBar").innerHTML = TEMPLATE_VARS.map(v => `<span class="var-pill" data-var="${v}">${v}</span>`).join("");
+      $("templateVarsBar").querySelectorAll(".var-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          const box = lastFocusedTemplateBox || $("tplOneshotInput");
+          const s = box.selectionStart || 0, e = box.selectionEnd || 0;
+          box.value = box.value.slice(0, s) + pill.dataset.var + box.value.slice(e);
+          box.focus(); box.selectionStart = box.selectionEnd = s + pill.dataset.var.length;
+          if (box.id === "tplOneshotInput") schema.templates.oneshot = box.value;
+          else schema.templates.system = box.value;
+          saveSchema(); updatePrompt();
+        });
+      });
+    }
+    ["tplOneshotInput", "tplSystemInput"].forEach(id => {
+      $(id).addEventListener("focus", () => { lastFocusedTemplateBox = $(id); });
+      $(id).addEventListener("input", e => {
+        if (id === "tplOneshotInput") schema.templates.oneshot = e.target.value;
+        else schema.templates.system = e.target.value;
+        saveSchema(); updatePrompt();
+      });
+    });
+    $("btnResetTemplates").addEventListener("click", () => {
+      schema.templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+      saveSchema(); renderTemplateEditor(); updatePrompt(); showToast("↺ 已還原預設母版");
+    });
+
+    // ==========================================
+    // 7. Tier-Aware Prompt Compilation Engine
+    // ==========================================
+    function buildPrompt() {
+      const cat = getActiveCategory() || { name: "自訂遊戲", desc: "" };
+      const pal = PALETTES.find(p => p.id === state.paletteId) || PALETTES[0];
+      const selectedDeliv = schema.deliverables.filter(d => state.deliverables.includes(d.id));
+      const titleText = state.gameTitle.trim() ? `《${state.gameTitle.trim()}》` : "（請幫我取一個有創意的遊戲名字）";
+      const delivList = selectedDeliv.length
+        ? selectedDeliv.map((d, i) => `${i + 1}. **${d.title}**：${d.desc}`).join("\n")
+        : "1. **直接做出好玩且完整的遊戲體驗**";
+
+      if (state.tier === "beginner") {
+        let beginnerRules = [];
+        selectedDeliv.forEach(d => {
+          if (d.rule) beginnerRules.push(`- ${d.rule.replace(/\{\{palette_name\}\}/g, pal.name).replace(/\{\{palette_desc\}\}/g, pal.desc)}`);
+        });
+        return `你是一位親切又厲害的遊戲開發夥伴，請用**繁體中文（簡單好懂的語氣）**幫我設計並做出這個遊戲！
+
+【我的遊戲點子】
+- 遊戲類型：${cat.name} ➔ ${state.subgenre}
+- 遊戲名稱：${titleText}
+- 主題風格：${state.themes.join("、") || "由你幫我搭配最適合的風格"}
+- 畫面色彩：${pal.name}（${pal.desc}）
+- 我想玩到的特別點子：${state.customNotes.trim() || "請加入有趣的小驚喜，讓我前 10 秒就能開心玩起來！"}
+
+【請幫我完成以下內容】
+${delivList}
+
+【貼心要求】
+${beginnerRules.length ? beginnerRules.join("\n") : "- 規則簡單好上手，不需要看複雜教學就能馬上玩。"}
+- 若產出網頁遊戲程式碼，請給出單一完整 HTML 檔案（不要外部圖片網址），讓我複製或直接試玩就能動！`;
+      }
+
+      const mdaProfile = [
+        `節奏張力：${SLIDER_LABELS.pace[state.sliders.pace - 1]}`,
+        `策略深度：${SLIDER_LABELS.depth[state.sliders.depth - 1]}`,
+        `失敗懲罰：${SLIDER_LABELS.punish[state.sliders.punish - 1]}`,
+        `隨機性(RNG)：${SLIDER_LABELS.rng[state.sliders.rng - 1]}`
+      ].join(" | ");
+
+      const coreLoop = `${state.loop.action || "執行行動"} ➔ ${state.loop.reward || "獲得回饋"} ➔ ${state.loop.progress || "推進成長"}`;
+      const styleMap = {
+        balanced: "先用簡潔結構確認「核心循環與設計支柱」，再依序完整產出所有交付物。",
+        code_first: "極小化廢話，直接輸出高品質、無省略佔位符（No TODOs）、可直接複製執行的完整程式碼。",
+        math_heavy: "扮演首席數值策劃，附上明確數學公式、成長曲線與期望值驗證表格。",
+        interactive_copilot: "採協作共創模式：產出核心設計與第一階段實作後，於文末提出 3 個關鍵設計微調問題讓我選擇迭代方向。"
+      };
+
+      const vars = {
+        game_title: state.gameTitle.trim() ? `《${state.gameTitle.trim()}》` : "（請先構思 3 個具記憶點的遊戲標題並擇一設計）",
+        category_name: cat.name, category_desc: cat.desc, subgenre: state.subgenre || "自由發揮",
+        audience: state.audience, session_length: state.sessionLength, camera: state.camera, controls: state.controls,
+        palette_name: pal.name, palette_desc: pal.desc, target_tech: state.targetTech,
+        mda_profile: mdaProfile, core_loop: coreLoop, economy: state.economy,
+        themes: state.themes.join("、") || "自由發揮", mechanics: state.mechanics.join("、") || "自由發揮",
+        protagonist: state.protagonist.trim() || "由你設計具鮮明特色的主角",
+        flaw: state.flaw.trim() || "請為主角設計一個會創造有趣抉擇的弱點或代價",
+        win_cond: state.winCond.trim() || "請明確定義勝利目標",
+        lose_cond: state.loseCond.trim() || "請明確定義失敗或結束條件",
+        keywords: state.tier === "advanced" ? (state.keywords.join("、") || "無指定") : "無指定",
+        custom_notes: state.customNotes.trim() || "無額外限制",
+        deliverables_list: delivList, reasoning_style: styleMap[state.reasoningStyle]
+      };
+
+      let constraints = [];
+      selectedDeliv.forEach(d => {
+        if (d.rule && d.rule.trim()) constraints.push(`- **${d.title}規範**：${d.rule.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "")}`);
+      });
+      if (state.juice.length) constraints.push(`- **視聽打擊感 (Game Feel)**：請務必實作或設計：${state.juice.join("、")}。`);
+      if (state.tier === "advanced") {
+        if (state.keywords.length) constraints.push(`- **專屬關鍵詞實作**：必須明確定義並實作以下關鍵字機制：【${state.keywords.join("】、【")}】。`);
+        constraints.push(`- **高階系統架構模式**：採用【${state.archPattern}】。`);
+        constraints.push(`- **數值與隨機演算法**：採用【${state.mathModel}】。`);
+        if (state.engRigor.length) constraints.push(`- **工程品質與邊界規範**：${state.engRigor.join("；")}。`);
+      }
+      if (state.avoid.length) constraints.push(`- **絕對避雷清單 (Negative Constraints)**：\n  ${state.avoid.map(a => `* ${a}`).join("\n  ")}`);
+      vars.constraints_block = constraints.length ? constraints.join("\n") : "- 確保規則邏輯嚴密、無死鎖漏洞並具高重玩價值。";
+
+      if (state.outputMode === "json" && state.tier === "advanced") {
+        const jsonSpec = {
+          tier: "advanced_architect", agent: "Google_AI_GameForge_v4_1", locale: "zh-TW",
+          meta: { title: vars.game_title, category: vars.category_name, subgenre: vars.subgenre, audience: vars.audience, session_length: vars.session_length, tech_stack: vars.target_tech },
+          presentation: { camera: vars.camera, controls: vars.controls, palette: { name: pal.name, hex_codes: pal.colors, rule: pal.desc }, game_feel: state.juice },
+          mda_tuning: state.sliders, core_loop: state.loop,
+          architecture_and_math: { pattern: state.archPattern, math_rng_model: state.mathModel, engineering_rigor: state.engRigor },
+          rules_and_lore: { themes: state.themes, mechanics: state.mechanics, keywords: state.keywords, protagonist: vars.protagonist, flaw: vars.flaw, win: vars.win_cond, lose: vars.lose_cond, economy: vars.economy, notes: vars.custom_notes },
+          negative_constraints: state.avoid,
+          deliverables: selectedDeliv.map(d => ({ id: d.id, title: d.title, rule: d.rule })),
+          reasoning_style: state.reasoningStyle
+        };
+        return `請作為高階 Google AI 遊戲架構師代理，嚴格依據以下 JSON 規格書產出系統設計與可執行程式碼：\n\n\`\`\`json\n${JSON.stringify(jsonSpec, null, 2)}\n\`\`\``;
+      }
+
+      const rawTpl = state.outputMode === "oneshot" ? schema.templates.oneshot : schema.templates.system;
+      return rawTpl.replace(/\{\{(\w+)\}\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : `{{${k}}}`));
+    }
+
+    function getActivePromptText() {
+      return state.manualEditMode ? $("promptManualBox").value : $("promptOutput").textContent;
+    }
+
+    function updatePrompt() {
+      const txt = buildPrompt();
+      $("promptOutput").textContent = txt;
+      if (!state.manualEditMode) {
+        $("promptManualBox").value = txt;
+        $("charCount").textContent = `字數：${txt.length.toLocaleString()} 字`;
+      }
+    }
+
+    function toggleManualEdit(forceVal) {
+      state.manualEditMode = typeof forceVal === "boolean" ? forceVal : !state.manualEditMode;
+      if (state.manualEditMode) {
+        $("promptManualBox").value = $("promptOutput").textContent;
+        $("promptOutput").style.display = "none";
+        $("promptManualBox").style.display = "block";
+        $("btnToggleManualEdit").textContent = "👁️ 返回自動生成";
+      } else {
+        $("promptOutput").style.display = "block";
+        $("promptManualBox").style.display = "none";
+        $("btnToggleManualEdit").textContent = "✏️ 手動微調";
+        updatePrompt();
+      }
+    }
+    $("btnToggleManualEdit").addEventListener("click", () => toggleManualEdit());
+    $("promptManualBox").addEventListener("input", e => {
+      $("charCount").textContent = `字數：${e.target.value.length.toLocaleString()} 字（手動編修中）`;
+    });
+
+    // ==========================================
+    // 8. ZIP Download Handlers (App, Project & Generated Game)
+    // ==========================================
+    function slugifyName(name, fallback) {
+      const clean = (name || "").trim().replace(/[\\/:*?"<>|]/g, "_");
+      return clean || fallback;
+    }
+
+    // 1) Download the Studio App itself as a ZIP package
+    $("btnDownloadAppZip").addEventListener("click", () => {
+      const readme = `# Google AI Agent 遊戲設計指令產生器 v4.1\n\n## 包含檔案\n- index.html：完整離線版網頁應用程式（直接用瀏覽器開啟即可使用）\n- studio-config.json：你目前的自訂遊戲類型庫、交付物規則與指令母版設定\n\n## 快速開始\n1. 解壓縮後，雙擊打開 index.html。\n2. 在畫面最上方選擇「初階 / 進階 / 高階」模式。\n3. 設定完成後可直接複製指令至 Gemini / Google AI Studio，或在右下角測試區即時試玩並打包遊戲！\n`;
+      const configJson = JSON.stringify({ version: "4.1", schema, state }, null, 2);
+
+      ZipBuilder.downloadZip("google-ai-game-design-studio.zip", [
+        { name: "index.html", content: CLEAN_INITIAL_HTML },
+        { name: "studio-config.json", content: configJson },
+        { name: "README.md", content: readme }
+      ]);
+      showToast("📦 已打包下載本程式壓縮檔 (google-ai-game-design-studio.zip)！");
+    });
+
+    // 2) Download Current Game Project Package as a ZIP
+    $("btnDownloadProjectZip").addEventListener("click", () => {
+      const cat = getActiveCategory() || { name: "自訂遊戲" };
+      const slug = slugifyName(state.gameTitle, "game-design-project");
+      const promptMd = getActivePromptText();
+      const stateJson = JSON.stringify({ version: "4.1", exportedAt: new Date().toISOString(), state }, null, 2);
+      const summaryMd = `# ${state.gameTitle.trim() || "未命名遊戲企劃"}\n\n- **設計階級**：${state.tier}\n- **遊戲類型**：${cat.name} (${state.subgenre})\n- **核心循環**：${state.loop.action} -> ${state.loop.reward} -> ${state.loop.progress}\n- **技術棧**：${state.targetTech}\n\n## 檔案說明\n- \`prompt.md\`：可直接貼給 Google Gemini / AI Studio 的完整設計指令\n- \`project-state.json\`：專案設定參數檔（可匯回產生器繼續修改）\n${latestExtractedHtml ? "- `playable-game.html`：AI 已產出的可遊玩 HTML5 遊戲本體\n" : ""}`;
+
+      const files = [
+        { name: "README.md", content: summaryMd },
+        { name: "prompt.md", content: promptMd },
+        { name: "project-state.json", content: stateJson }
+      ];
+
+      if (latestExtractedHtml) {
+        files.push({ name: "playable-game.html", content: latestExtractedHtml });
+      }
+      if (conversationHistory.length) {
+        const logText = conversationHistory.map(m => {
+          const roleLabel = m.role === "user" ? "USER" : "GOOGLE AI AGENT";
+          const txt = m.parts?.map(p => p.text || "").join("\n") || "";
+          return `=== ${roleLabel} ===\n${txt}\n`;
+        }).join("\n");
+        files.push({ name: "ai-conversation.txt", content: logText });
+      }
+
+      ZipBuilder.downloadZip(`${slug}.zip`, files);
+      showToast(`📦 已打包下載專案 ${slug}.zip（內含 ${files.length} 個檔案）！`);
+    });
+
+    // 3) Download AI-Generated HTML5 Playable Game as a standalone ZIP
+    $("btnDownloadGameZip").addEventListener("click", () => {
+      if (!latestExtractedHtml) { showToast("⚠ 尚未偵測到 HTML5 遊戲程式碼"); return; }
+      const slug = slugifyName(state.gameTitle, "my-html5-game");
+      const readme = `# ${state.gameTitle.trim() || "HTML5 Game"}\n\n由 Google AI Agent 遊戲設計工作室產出。\n雙擊開啟 \`index.html\` 即可在瀏覽器離線遊玩，或直接上傳本壓縮檔至 itch.io / GitHub Pages 部署。\n`;
+      ZipBuilder.downloadZip(`${slug}-playable.zip`, [
+        { name: "index.html", content: latestExtractedHtml },
+        { name: "prompt.md", content: getActivePromptText() },
+        { name: "README.md", content: readme }
+      ]);
+      showToast(`📦 已下載可發佈遊戲包 ${slug}-playable.zip！`);
+    });
+
+    // ==========================================
+    // 9. Presets, Randomizer, Drafts, Export/Import
+    // ==========================================
+    const PRESETS = {
+      arcade: {
+        categoryId: "playable_mini", subgenre: "經典街機 (貪吃蛇 / 彈幕射擊 / 打磚塊)",
+        camera: "單一固定舞台 / 戰場棋盤視角", controls: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠", paletteId: "cyber_neon",
+        juice: ["螢幕震動與打擊停頓 (Screen Shake & Hitstop)", "粒子爆裂與拖尾特效", "Web Audio API 復古合成音效（無外部音檔）"],
+        sliders: { pace: 5, depth: 3, punish: 3, rng: 2 },
+        loop: { action: "移動並精準展開反彈力場接住敵人霓虹子彈", reward: "子彈倍速反彈擊破敵機，累積連擊倍率", progress: "進入過載子彈時間，迎戰更高速 Boss 彈幕" },
+        gameTitle: "霓虹矩陣：反彈協議", sessionLength: "碎片化 1-3 分鐘極速一局（Game Jam 原型）",
+        protagonist: "裝備反彈力場的故障偵察無人機", flaw: "完全沒有主動武器，且連開護盾會快速累積過熱值",
+        winCond: "撐過 5 波彈幕並反殺母艦核心", loseCond: "裝甲歸零（承受 3 次直接命中）",
+        themes: ["霓虹復古像素", "賽博龐克 (Cyberpunk)"], mechanics: ["物理碰撞與反彈", "連擊倍率計分", "難度隨時間遞增"], keywords: ["完美彈反", "過熱懲罰"],
+        economy: "純積分與高分挑戰制（無商店/貨幣）", deliverables: ["playable_html", "gdd_lite"],
+        targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)", reasoningStyle: "code_first", customNotes: ""
+      },
+      trpg: {
+        categoryId: "text_interactive", subgenre: "TRPG 跑團 (D&D奇幻 / 克蘇魯CoC)",
+        camera: "第一人稱敘事 / 終端機文字介面", controls: "對話文字輸入與數字按鈕選擇", paletteId: "dark_fantasy",
+        juice: ["低血量/危險情境視覺警示（呼吸紅光或文字晃動）"], sliders: { pace: 2, depth: 4, punish: 5, rng: 4 },
+        loop: { action: "探索燈塔密室、訊問倖存者並進行 d100 技能檢定", reward: "拼湊失蹤真相並獲得關鍵儀式線索", progress: "目睹不可名狀之物導致理智下降，在發瘋前逃離或封印" },
+        gameTitle: "霧港燈塔的第七聲鐘響", sessionLength: "30-60 分鐘深度局（策略/桌遊/跑團）",
+        protagonist: "1920 年代受雇前來調查的失眠症私家偵探", flaw: "理智值低於 40% 時，AI 描述的選項中會混入幻覺誤導選項",
+        winCond: "揭開燈塔看守人的秘密並在滿潮前搭船離開", loseCond: "生命或理智值歸零，成為深海信徒的一員",
+        themes: ["克蘇魯宇宙恐怖", "蒸氣龐克維多利亞"], mechanics: ["擲骰檢定 (d20/d100)", "理智值 (Sanity) 系統", "多結局分支樹"], keywords: ["d100檢定", "幻覺干擾"],
+        economy: "多維度資源轉換鏈（如：體力/材料/金錢/好感度互相制衡）", deliverables: ["gm_play_mode", "narrative_script"],
+        targetTech: "純文字對話介面（AI 直接擔任遊戲主持人 GM）", reasoningStyle: "balanced", customNotes: "請用充滿壓迫感與濕冷海霧的描寫風格，馬上建立簡易角色卡並拋出登島的第一個選擇。"
+      },
+      deck: {
+        categoryId: "tabletop_card", subgenre: "牌組構築與對戰 (DBG / TCG 類殺戮尖塔)",
+        camera: "卡片桌面與面板 UI 視角", controls: "實體卡牌擺放與擲骰互動", paletteId: "cozy_pastel",
+        juice: ["動態漂浮傷害/得分數字"], sliders: { pace: 3, depth: 4, punish: 2, rng: 4 },
+        loop: { action: "分配咖啡因費用，打出貓咪員工卡應對奧客需求", reward: "賺取小費金幣並提升顧客滿意度 Combo", progress: "購買新貓咪卡強化牌庫，同時安撫過勞貓咪避免罷工" },
+        gameTitle: "呼嚕咖啡廳：加班貓咪大作戰", sessionLength: "30-60 分鐘深度局（策略/桌遊/跑團）",
+        protagonist: "手忙腳亂但極度愛貓的深夜咖啡廳店長", flaw: "貓咪員工累積「厭世值」滿點時會變成「鍵盤霸佔卡」卡死手牌上限",
+        winCond: "度過連續 7 天尖峰營業並達成 5 星評價", loseCond: "店鋪聲望歸零或貓咪集體罷工",
+        themes: ["貓咪與日常療癒"], mechanics: ["牌組構築 (Deck-Building)", "費用曲線 (Mana Curve)", "資源轉換經濟"], keywords: ["呼嚕治癒", "厭世罷工", "鍵盤佔據"],
+        economy: "雙軌資源制（局內消耗資源 + 局外永久養成貨幣）", deliverables: ["rulebook_cards", "balance_math", "gdd_lite"],
+        targetTech: "實體桌遊印刷格式（Markdown 規則書 + CSV 卡牌表）", reasoningStyle: "math_heavy", customNotes: ""
+      },
+      metroidvania: {
+        categoryId: "complex_gdd", subgenre: "類銀河惡魔城與動作平台 (Metroidvania)",
+        camera: "2D 橫向捲軸視角 (Side-Scroller)", controls: "鍵盤 (WASD / 方向鍵 + 空白鍵) 搭配滑鼠", paletteId: "dark_fantasy",
+        juice: ["螢幕震動與打擊停頓 (Screen Shake & Hitstop)", "粒子爆裂與拖尾特效"], sliders: { pace: 4, depth: 4, punish: 4, rng: 1 },
+        loop: { action: "拋出懷錶並瞬移交換位置，穿梭齒輪陷阱與敵群", reward: "獲得殘響齒輪與突破性移動能力", progress: "回頭開啟高塔深處隱藏捷徑並挑戰多階段時鐘 Boss" },
+        gameTitle: "殘響迴廊：時鐘匠之影", sessionLength: "數十小時長線養成（商業級系統架構）",
+        protagonist: "失去時間感知、只能靠青銅懷錶定錨位置的見習時鐘匠", flaw: "懷錶拋出期間自身防禦力歸零，若被擊碎會陷入 3 秒時間停滯",
+        winCond: "修復鐘樓頂端的世界主發條", loseCond: "生命歸零後回到最近一次校對時間的鐘擺存檔點",
+        themes: ["蒸氣龐克維多利亞", "奇幻劍與魔法"], mechanics: ["鎖與鑰匙地圖連通", "Boss 多階段轉換機制", "技能樹與詞綴構築"], keywords: ["位置交換", "時間停滯"],
+        economy: "單一核心資源（如金幣/能量，用於升級或回血）", deliverables: ["gdd_full", "engine_script", "balance_math", "level_wave"],
+        targetTech: "Godot Engine 4 (GDScript 與節點架構)", reasoningStyle: "balanced", customNotes: ""
+      },
+      idle: {
+        categoryId: "playable_mini", subgenre: "放置與數值成長 (Idle / Clicker / 修仙掛機)",
+        camera: "卡片桌面與面板 UI 視角", controls: "純滑鼠點擊與拖曳（同時相容手機觸控）", paletteId: "deep_ocean",
+        juice: ["動態漂浮傷害/得分數字", "粒子爆裂與拖尾特效"], sliders: { pace: 1, depth: 3, punish: 1, rng: 3 },
+        loop: { action: "點擊坩堝提煉基礎元素並指派魔偶自動採集", reward: "元素數量指數級暴增，解鎖奇異新配方", progress: "進行「賢者之石轉生」重置進度換取永久倍率加成" },
+        gameTitle: "深海煉金術士的無限坩堝", sessionLength: "10-20 分鐘完整一局（獨立遊戲標準節奏）",
+        protagonist: "住在海底潛水鐘裡的古怪煉金術士", flaw: "高階反應會產生「混沌雜質」，不手動淨化會降低產線 50% 效率",
+        winCond: "合成傳說中的「深淵太陽」並達成轉生里程碑", loseCond: "無失敗懲罰，但雜質過多會使產線停擺",
+        themes: ["深空科幻探索", "奇幻劍與魔法"], mechanics: ["指數級數值成長", "轉生重置系統 (Prestige)", "資源生產與消耗鏈"], keywords: ["混沌雜質", "賢者轉生"],
+        economy: "雙軌資源制（局內消耗資源 + 局外永久養成貨幣）", deliverables: ["playable_html", "balance_math"],
+        targetTech: "單一完整 HTML5 檔案 (HTML + CSS + Vanilla JS，Canvas 2D，無外部資源依賴)", reasoningStyle: "code_first", customNotes: "請加入每秒自動產出 (EPS) 計算與大數字縮寫（1.25K, 3.40M）。"
+      }
+    };
+
+    function loadDrafts() { try { return JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || "[]"); } catch { return []; } }
+    function renderDrafts() {
+      const drafts = loadDrafts();
+      if (!drafts.length) { $("draftList").innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">尚無已儲存的草稿</span>`; return; }
+      $("draftList").innerHTML = drafts.map((d, idx) => `
+        <span class="chip active" style="background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:#d1fae5;">
+          <span data-loaddraft="${idx}" style="cursor:pointer;">📄 ${d.name}</span>
+          <span class="chip-del" data-deldraft="${idx}">×</span>
+        </span>
+      `).join("");
+      $("draftList").querySelectorAll("[data-loaddraft]").forEach(el => {
+        el.addEventListener("click", () => {
+          const d = loadDrafts()[Number(el.dataset.loaddraft)];
+          if (d) { Object.assign(state, JSON.parse(JSON.stringify(d.data))); applyTierUI(); showToast(`📂 已載入「${d.name}」`); }
+        });
+      });
+      $("draftList").querySelectorAll("[data-deldraft]").forEach(el => {
+        el.addEventListener("click", () => {
+          const list = loadDrafts(); list.splice(Number(el.dataset.deldraft), 1);
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list)); renderDrafts();
+        });
+      });
+    }
+    $("btnSaveDraft").addEventListener("click", () => {
+      const name = $("draftNameInput").value.trim() || state.gameTitle.trim() || `企劃 (${new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit" })})`;
+      const list = loadDrafts(); list.unshift({ name, data: JSON.parse(JSON.stringify(state)) });
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+      $("draftNameInput").value = ""; renderDrafts(); showToast(`💾 已儲存草稿「${name}」`);
+    });
+
+    $("btnExportSchema").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ version: "4.1", schema, state }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = `game-agent-studio-v4-config.json`; a.click(); URL.revokeObjectURL(url);
+      showToast("📤 已匯出設定檔 (.json)");
+    });
+    $("importSchemaFile").addEventListener("change", e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.schema?.categories) schema = parsed.schema;
+          if (parsed.state) Object.assign(state, parsed.state);
+          saveSchema(); applyTierUI(); renderSchemaEditor(); renderTemplateEditor();
+          showToast("📥 已匯入設定檔！");
+        } catch { showToast("❌ 格式錯誤"); }
+      };
+      reader.readAsText(file); e.target.value = "";
+    });
+    $("btnFactoryReset").addEventListener("click", () => {
+      if (!confirm("確定還原為原廠預設值嗎？")) return;
+      localStorage.removeItem(SCHEMA_STORAGE_KEY); schema = loadSchema();
+      Object.assign(state, JSON.parse(JSON.stringify(PRESETS.arcade)));
+      applyTierUI(); renderSchemaEditor(); renderTemplateEditor(); showToast("↺ 已還原預設");
+    });
+
+    // ==========================================
+    // 10. Input Event Bindings
+    // ==========================================
+    const bindInp = (id, fn) => $(id).addEventListener("input", e => { fn(e.target.value); updatePrompt(); });
+    const bindChg = (id, fn) => $(id).addEventListener("change", e => { fn(e.target.value); updatePrompt(); });
+
+    bindInp("loopAction", v => state.loop.action = v);
+    bindInp("loopReward", v => state.loop.reward = v);
+    bindInp("loopProgress", v => state.loop.progress = v);
+    bindInp("gameTitle", v => state.gameTitle = v);
+    bindInp("protagonistInput", v => state.protagonist = v);
+    bindInp("flawInput", v => state.flaw = v);
+    bindInp("winCondInput", v => state.winCond = v);
+    bindInp("loseCondInput", v => state.loseCond = v);
+    bindInp("customNotes", v => state.customNotes = v);
+
+    bindChg("cameraSelect", v => state.camera = v);
+    bindChg("controlSelect", v => state.controls = v);
+    bindChg("sessionLength", v => state.sessionLength = v);
+    bindChg("economySelect", v => state.economy = v);
+    bindChg("audienceSelect", v => state.audience = v);
+    bindChg("targetTech", v => state.targetTech = v);
+    bindChg("reasoningStyle", v => state.reasoningStyle = v);
+    bindChg("archPatternSelect", v => state.archPattern = v);
+    bindChg("mathModelSelect", v => state.mathModel = v);
+
+    [["sliderPace", "pace"], ["sliderDepth", "depth"], ["sliderPunish", "punish"], ["sliderRng", "rng"]].forEach(([id, key]) => {
+      $(id).addEventListener("input", e => { state.sliders[key] = Number(e.target.value); syncSlidersUI(); updatePrompt(); });
+    });
+
+    $("btnAutoLoop").addEventListener("click", () => {
+      const cat = getActiveCategory();
+      if (cat?.defaultLoop) { state.loop = { ...cat.defaultLoop }; renderDesigner(); showToast("✨ 已填入建議核心循環"); }
+    });
+
+    function addCustomTag(inputId, pool, targetArr) {
+      const val = $(inputId).value.trim(); if (!val) return;
+      if (!pool.includes(val)) pool.push(val);
+      if (!targetArr.includes(val)) targetArr.push(val);
+      $(inputId).value = ""; saveSchema(); renderDesigner();
+    }
+    $("btnAddTheme").addEventListener("click", () => addCustomTag("customThemeInput", schema.customThemes, state.themes));
+    $("customThemeInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addCustomTag("customThemeInput", schema.customThemes, state.themes); } });
+    $("btnAddMech").addEventListener("click", () => addCustomTag("customMechInput", schema.customMechanics, state.mechanics));
+    $("customMechInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addCustomTag("customMechInput", schema.customMechanics, state.mechanics); } });
+    $("btnAddAvoid").addEventListener("click", () => addCustomTag("customAvoidInput", schema.avoidPool, state.avoid));
+    $("customAvoidInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addCustomTag("customAvoidInput", schema.avoidPool, state.avoid); } });
+
+    function addKeyword() {
+      const val = $("customKeywordInput").value.trim(); if (!val) return;
+      if (!state.keywords.includes(val)) state.keywords.push(val);
+      $("customKeywordInput").value = ""; renderKeywords(); updatePrompt();
+    }
+    $("btnAddKeyword").addEventListener("click", addKeyword);
+    $("customKeywordInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addKeyword(); } });
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (p) { Object.assign(state, JSON.parse(JSON.stringify(p))); renderDesigner(); showToast("⚡ 已載入範本"); }
+      });
+    });
+
+    $("btnRandom").addEventListener("click", () => {
+      const cat = schema.categories[Math.floor(Math.random() * schema.categories.length)];
+      const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      state.categoryId = cat.id;
+      state.subgenre = cat.subgenres[Math.floor(Math.random() * cat.subgenres.length)] || "";
+      state.paletteId = pal.id;
+      state.sliders = { pace: Math.ceil(Math.random() * 5), depth: Math.ceil(Math.random() * 5), punish: Math.ceil(Math.random() * 5), rng: Math.ceil(Math.random() * 5) };
+      state.themes = [...BASE_THEMES].sort(() => 0.5 - Math.random()).slice(0, 2);
+      state.mechanics = [...BASE_MECHANICS].sort(() => 0.5 - Math.random()).slice(0, 3);
+      if (cat.defaultLoop) state.loop = { ...cat.defaultLoop };
+      if (cat.defaultTech) state.targetTech = cat.defaultTech;
+      if (cat.defaultDeliverables) state.deliverables = [...cat.defaultDeliverables];
+      state.gameTitle = "";
+      renderDesigner(); showToast("🎲 已骰出全新靈感！");
+    });
+
+    $("btnCopy").addEventListener("click", async () => {
+      const text = getActivePromptText();
+      try { await navigator.clipboard.writeText(text); }
+      catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+      showToast("✅ 已複製完整 Google AI Agent 指令！");
+    });
+
+    $("btnDownload").addEventListener("click", () => {
+      const blob = new Blob([getActivePromptText()], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = `${state.gameTitle.trim() || "game-agent-prompt"}.md`; a.click(); URL.revokeObjectURL(url);
+      showToast("⬇ 已下載 Markdown 指令");
+    });
+
+    function showToast(msg) {
+      $("toast").textContent = msg; $("toast").classList.add("show");
+      setTimeout(() => $("toast").classList.remove("show"), 2600);
+    }
+
+    // ==========================================
+    // 11. Gemini API Runner & HTML5 Sandbox
+    // ==========================================
+    let conversationHistory = [];
+    let latestExtractedHtml = "";
+
+    $("apiToggleBtn").addEventListener("click", () => {
+      const collapsed = $("apiBody").classList.toggle("collapsed");
+      $("apiToggleIcon").textContent = collapsed ? "▼ 展開" : "▲ 收合";
+    });
+
+    $("modelSelect").addEventListener("change", () => {
+      $("customModelWrap").style.display = $("modelSelect").value === "custom" ? "block" : "none";
+    });
+
+    function appendChatMessage(role, text) {
+      const log = $("chatLog");
+      log.classList.add("visible");
+      const div = document.createElement("div");
+      div.className = `chat-msg ${role}`;
+      div.innerHTML = `<div class="chat-role">${role === "user" ? "👤 你 / 玩家" : "🤖 Google AI Agent"}</div>`;
+      const contentNode = document.createElement("div");
+      contentNode.textContent = text;
+      div.appendChild(contentNode);
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function callGeminiAgent(isFollowup = false) {
+      const apiKey = $("apiKeyInput").value.trim();
+      if (!apiKey) { showToast("⚠ 請先輸入 Gemini API Key"); return; }
+
+      const modelId = state.tier === "beginner"
+        ? "gemini-3.8-flash"
+        : ($("modelSelect").value === "custom" ? ($("customModelInput").value.trim() || "gemini-3.8-flash") : $("modelSelect").value);
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const promptText = getActivePromptText();
+
+      const thinkingLevel = state.tier === "beginner" ? "low" : $("thinkingLevelSelect").value;
+      const maxTokens = state.tier === "advanced" ? Math.min(65536, Math.max(1024, Number($("maxTokensInput").value) || 16384)) : 16384;
+      const useSearch = state.tier === "advanced" && $("chkGoogleSearch").checked;
+      const useJsonMime = state.tier === "advanced" && $("chkJsonMime").checked;
+
+      let userMessage = "";
+      if (!isFollowup) {
+        conversationHistory = [];
+        $("chatLog").innerHTML = "";
+        userMessage = state.outputMode === "system" ? ($("userStarterMsg").value.trim() || "請開始設計！") : promptText;
+      } else {
+        userMessage = $("followupInput").value.trim();
+        if (!userMessage) return;
+        $("followupInput").value = "";
+      }
+
+      conversationHistory.push({ role: "user", parts: [{ text: userMessage }] });
+      appendChatMessage("user", isFollowup ? userMessage : (state.outputMode === "system" ? userMessage : "（已發送遊戲設計指令，等待 AI 回應...）"));
+
+      const payload = {
+        contents: conversationHistory,
+        generationConfig: { maxOutputTokens: maxTokens, thinkingConfig: { thinkingLevel } }
+      };
+      if (state.outputMode === "system") payload.systemInstruction = { parts: [{ text: promptText }] };
+      if (useSearch) payload.tools = [{ google_search: {} }];
+      if (useJsonMime) payload.generationConfig.responseMimeType = "application/json";
+
+      $("apiStatus").textContent = `⏳ ${modelId} (${thinkingLevel}) 處理中...`;
+      $("btnClearChat").style.display = "inline-flex";
+
+      try {
+        const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+
+        const candidateContent = data.candidates?.[0]?.content;
+        if (candidateContent) conversationHistory.push(candidateContent);
+
+        const replyText = candidateContent?.parts?.filter(p => p.text && !p.thought).map(p => p.text).join("\n")
+          || candidateContent?.parts?.map(p => p.text).join("\n")
+          || "（未回傳文字內容）";
+
+        appendChatMessage("model", replyText);
+        $("apiStatus").textContent = "✅ 完成";
+        $("followupRow").classList.add("visible");
+
+        const htmlMatch = replyText.match(/```html\s*([\s\S]*?)```/i) || replyText.match(/(<!DOCTYPE html[\s\S]*?<\/html>)/i);
+        if (htmlMatch && htmlMatch[1]) {
+          latestExtractedHtml = htmlMatch[1];
+          $("btnPreviewGame").style.display = "inline-flex";
+        }
+      } catch (err) {
+        $("apiStatus").textContent = "❌ 錯誤";
+        appendChatMessage("model", `API 呼叫失敗：${err.message}`);
+      }
+    }
+
+    $("btnRunApi").addEventListener("click", () => callGeminiAgent(false));
+    $("btnSendFollowup").addEventListener("click", () => callGeminiAgent(true));
+    $("followupInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); callGeminiAgent(true); } });
+    $("btnClearChat").addEventListener("click", () => {
+      conversationHistory = []; $("chatLog").innerHTML = "";
+      $("chatLog").classList.remove("visible"); $("followupRow").classList.remove("visible");
+      $("btnPreviewGame").style.display = "none"; $("btnClearChat").style.display = "none"; $("apiStatus").textContent = "";
+    });
+    $("btnPreviewGame").addEventListener("click", () => {
+      if (!latestExtractedHtml) return;
+      $("gameIframe").srcdoc = latestExtractedHtml; $("gameModal").classList.add("open");
+    });
+    $("btnCloseModal").addEventListener("click", () => { $("gameModal").classList.remove("open"); $("gameIframe").srcdoc = ""; });
+
+    // Init
+    applyTierUI();
+    renderSchemaEditor();
+    renderTemplateEditor();
+    renderDrafts();
+  </script>
+</body>
+</html>
+```
